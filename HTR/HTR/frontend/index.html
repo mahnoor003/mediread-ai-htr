@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>MediScript AI | Artistic Prescription Canvas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #ffffff;
+            overflow-x: hidden;
+            color: #1e293b;
+            position: relative;
+        }
+
+        /* ----- Artistic Background Layer ----- */
+        .art-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        /* Soft watercolor washes */
+        .wash {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.2;
+        }
+
+        .wash-1 {
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, #c4e0fa, #a0c8e8);
+            top: -20vh;
+            right: -20vw;
+            animation: floatWash 24s infinite alternate;
+        }
+
+        .wash-2 {
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, #d9eef7, #b8d4e8);
+            bottom: -15vh;
+            left: -15vw;
+            animation: floatWash 28s infinite alternate-reverse;
+        }
+
+        .wash-3 {
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, #e6f2fa, #c8e0f0);
+            top: 40vh;
+            left: 60%;
+            animation: floatWash 20s infinite alternate;
+            opacity: 0.15;
+        }
+
+        @keyframes floatWash {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+
+            100% {
+                transform: translate(40px, -30px) rotate(5deg);
+            }
+        }
+
+        /* Fine grid pattern (very subtle) */
+        .grid-subtle {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(44, 125, 160, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(44, 125, 160, 0.02) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Noise texture for depth */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjciIG51bU9jdGF2ZXM9IjMiLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjZikiIG9wYWNpdHk9IjAuMDYiLz48L3N2Zz4=');
+            background-repeat: repeat;
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Elegant brush strokes (SVG) */
+        .brush-stroke {
+            position: fixed;
+            top: 15%;
+            right: 2%;
+            width: 320px;
+            height: 140px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120"><path fill="none" stroke="%232c7da0" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 8" d="M20,60 Q70,20 130,50 T250,40 T350,55" opacity="0.25"/><path fill="none" stroke="%234a90b0" stroke-width="1.5" stroke-linecap="round" d="M30,70 Q90,90 150,75 T280,65 T370,80" opacity="0.2"/><circle cx="380" cy="55" r="3" fill="%232c7da0" opacity="0.3"/></svg>') no-repeat;
+            background-size: contain;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .brush-stroke-left {
+            position: fixed;
+            bottom: 12%;
+            left: 1%;
+            width: 280px;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 100"><path fill="none" stroke="%232c7da0" stroke-width="2" stroke-linecap="round" d="M10,50 Q50,20 100,45 T180,35 T270,50" opacity="0.2"/><path fill="none" stroke="%236ca3b7" stroke-width="1.5" stroke-linecap="round" d="M20,60 Q70,80 130,65 T220,70 T310,65" opacity="0.25"/></svg>') no-repeat;
+            background-size: contain;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* Floating dots (geometric particles) */
+        .dot {
+            position: fixed;
+            background: #2c7da0;
+            border-radius: 50%;
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: -1;
+            animation: floatDot 12s infinite alternate;
+        }
+
+        .dot-1 {
+            width: 6px;
+            height: 6px;
+            top: 20%;
+            left: 15%;
+            animation-duration: 14s;
+        }
+
+        .dot-2 {
+            width: 10px;
+            height: 10px;
+            bottom: 25%;
+            right: 18%;
+            animation-duration: 18s;
+            opacity: 0.15;
+        }
+
+        .dot-3 {
+            width: 4px;
+            height: 4px;
+            top: 60%;
+            left: 80%;
+            animation-duration: 10s;
+        }
+
+        .dot-4 {
+            width: 8px;
+            height: 8px;
+            bottom: 40%;
+            left: 10%;
+            animation-duration: 20s;
+        }
+
+        @keyframes floatDot {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            100% {
+                transform: translate(15px, -15px);
+            }
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* ---- glass navigation (enhanced) ---- */
+        .main-nav {
+            position: sticky;
+            top: 0;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 48px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+            transition: all 0.2s;
+        }
+
+        .nav-logo {
+            font-size: 30px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e2a3e, #2c7da0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 42px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #334155;
+            font-weight: 600;
+            transition: 0.2s;
+            font-size: 22px;
+        }
+
+        .nav-links a:hover {
+            color: #2c7da0;
+            transform: translateY(-1px);
+        }
+
+        .launch-btn {
+            background: #2c7da0;
+            color: white;
+            padding: 12px 32px;
+            border-radius: 60px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            font-size: 15px;
+        }
+
+        .launch-btn:hover {
+            background: #1f5e7a;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(44, 125, 160, 0.2);
+        }
+
+        /* sections */
+        section {
+            padding: 100px 48px;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 70px;
+            flex-wrap: wrap;
+        }
+
+        .hero-text {
+            flex: 1;
+        }
+
+        .hero-text h1 {
+            font-size: 68px;
+            font-weight: 800;
+            background: linear-gradient(125deg, #1e2a3e, #2c7da0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+        }
+
+        .hero-text p {
+            font-size: 20px;
+            color: #475569;
+            margin: 32px 0;
+            line-height: 1.5;
+        }
+
+        .hero-image img {
+            width: 100%;
+            max-width: 540px;
+            border-radius: 36px;
+            box-shadow: 0 30px 45px -20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s;
+        }
+
+        .hero-image img:hover {
+            transform: scale(1.02);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: #2c7da0;
+            color: white;
+            padding: 16px 40px;
+            border-radius: 60px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 20px;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-outline {
+            border: 2px solid #cbd5e1;
+            padding: 16px 40px;
+            border-radius: 60px;
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: 700;
+            font-size: 20px;
+            transition: 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #1f5e7a;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(44, 125, 160, 0.2);
+        }
+
+        .btn-outline:hover {
+            border-color: #2c7da0;
+            color: #2c7da0;
+            background: #f8fafc;
+            transform: translateY(-2px);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 24px;
+            letter-spacing: -0.02em;
+        }
+
+        .section-sub {
+            text-align: center;
+            color: #475569;
+            max-width: 720px;
+            margin: 0 auto 64px;
+            font-size: 20px;
+        }
+
+        /* features grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 48px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 36px;
+            padding: 40px 32px;
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border: 1px solid rgba(226, 232, 240, 0.6);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.02);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-12px);
+            background: white;
+            box-shadow: 0 30px 40px -15px rgba(44, 125, 160, 0.12);
+            border-color: #dce5ef;
+        }
+
+        .feature-icon {
+            font-size: 64px;
+            color: #2c7da0;
+            margin-bottom: 28px;
+        }
+
+        .feature-card h3 {
+            font-size: 26px;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .feature-card p {
+            color: #475569;
+            line-height: 1.5;
+            font-size: 16px;
+        }
+
+        /* steps */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 56px;
+            margin-top: 20px;
+        }
+
+        .step {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(2px);
+            border-radius: 40px;
+            padding: 32px 20px;
+            transition: 0.2s;
+        }
+
+        .step-number {
+            width: 64px;
+            height: 64px;
+            background: #2c7da0;
+            color: white;
+            font-size: 28px;
+            font-weight: 800;
+            border-radius: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            box-shadow: 0 8px 16px rgba(44, 125, 160, 0.2);
+        }
+
+        .step h3 {
+            font-size: 24px;
+            margin-bottom: 14px;
+            font-weight: 700;
+        }
+
+        /* team */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 48px;
+        }
+
+        .team-member {
+            text-align: center;
+            background: white;
+            border-radius: 36px;
+            padding: 32px 24px;
+            transition: 0.25s;
+            border: 1px solid #eef2f8;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(2px);
+        }
+
+        .team-member:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 35px -12px rgba(0, 0, 0, 0.06);
+            background: white;
+        }
+
+        .avatar {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 70px;
+            overflow: hidden;
+            background: #eef2ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .team-member h3 {
+            font-size: 22px;
+            margin-top: 12px;
+            font-weight: 700;
+        }
+
+        .team-member p {
+            color: #64748b;
+            margin-top: 8px;
+            font-size: 15px;
+        }
+
+        footer {
+            background: rgba(248, 250, 252, 0.9);
+            backdrop-filter: blur(4px);
+            padding: 56px 48px 32px;
+            border-top: 1px solid #eef2f8;
+            text-align: center;
+            color: #475569;
+            font-size: 15px;
+        }
+
+        /* ----- APP INTERFACE SECTION (embedded) ----- */
+        .app-interface {
+            background: rgba(245, 249, 255, 0.6);
+            backdrop-filter: blur(2px);
+            padding: 60px 32px 40px;
+            border-radius: 56px 56px 0 0;
+            margin-top: 40px;
+        }
+
+        .app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 48px;
+            box-shadow: 0 35px 60px -25px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        /* ---------- ORIGINAL APP STYLES (unchanged) ---------- */
+        .app-full {
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+        }
+
+        .nav-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 36px;
+            background: #fff;
+            border-bottom: 1px solid #eef2f8;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-icon {
+            font-size: 36px;
+            color: #2c7da0;
+        }
+
+        .logo span {
+            font-weight: 800;
+            font-size: 26px;
+            color: #1e2a3e;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            background: #f8fafd;
+            padding: 6px;
+            border-radius: 60px;
+        }
+
+        .nav-tab {
+            padding: 12px 32px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #4a5b6e;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-tab i {
+            font-size: 1.3rem;
+        }
+
+        .nav-tab.active {
+            background: #2c7da0;
+            color: white;
+            box-shadow: 0 4px 12px rgba(44, 125, 160, 0.3);
+        }
+
+        .status-badge {
+            background: #f8fafd;
+            padding: 10px 28px;
+            border-radius: 60px;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .live-dot {
+            width: 12px;
+            height: 12px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.5;
+                transform: scale(0.9);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        .tab-content {
+            flex: 1;
+            display: none;
+            overflow: auto;
+            padding: 28px 36px;
+        }
+
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .write-full {
+            height: auto;
+            display: flex;
+            flex-direction: column;
+            padding: 0 !important;
+        }
+
+        .canvas-area-expanded {
+            background: white;
+            position: relative;
+            margin: 24px 28px;
+            border-radius: 32px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            min-height: 520px;
+            border: 1px solid #eef2f8;
+        }
+
+        #fullCanvas {
+            width: 100%;
+            height: 520px;
+            background: white;
+            cursor: crosshair;
+            display: block;
+        }
+
+        .canvas-toolbar {
+            position: sticky;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(16px);
+            border-radius: 80px;
+            padding: 10px 28px;
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            width: fit-content;
+            margin: 0 auto 24px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+            z-index: 110;
+        }
+
+        .tool-btn {
+            background: transparent;
+            border: none;
+            color: #334155;
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 10px 18px;
+            border-radius: 60px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .tool-btn:hover {
+            background: #f0f4fa;
+            color: #2c7da0;
+            transform: translateY(-2px);
+        }
+
+        .recognition-chip {
+            background: #f0f4fa;
+            padding: 8px 28px;
+            border-radius: 80px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        #recogText {
+            font-weight: 800;
+            color: #2c7da0;
+            font-size: 18px;
+        }
+
+        #confPill {
+            background: white;
+            padding: 6px 18px;
+            border-radius: 60px;
+            font-family: monospace;
+            font-weight: 700;
+        }
+
+        .float-add {
+            position: fixed;
+            bottom: 35px;
+            right: 35px;
+            background: #2c7da0;
+            width: 64px;
+            height: 64px;
+            border-radius: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(44, 125, 160, 0.4);
+            z-index: 110;
+            font-size: 30px;
+            transition: 0.2s;
+        }
+
+        .float-add:hover {
+            transform: scale(1.08);
+            background: #1f5e7a;
+        }
+
+        /* Cartoon AI Assistant */
+        .ai-assistant {
+            position: fixed;
+            bottom: 35px;
+            left: 35px;
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            cursor: pointer;
+            z-index: 105;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12), 0 0 0 3px white, 0 0 0 5px #2c7da0;
+            animation: gentleBob 2s infinite ease;
+            transition: 0.2s;
+        }
+
+        .ai-assistant:hover {
+            transform: scale(1.08);
+            box-shadow: 0 18px 30px rgba(0, 0, 0, 0.15), 0 0 0 3px white, 0 0 0 5px #1f5e7a;
+        }
+
+        @keyframes gentleBob {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .assistant-bubble {
+            position: absolute;
+            bottom: 90px;
+            left: -20px;
+            background: #2c7da0;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.2s, transform 0.2s;
+            pointer-events: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            font-family: monospace;
+        }
+
+        .ai-assistant:hover .assistant-bubble {
+            opacity: 1;
+            transform: translateY(-8px);
+        }
+
+        .assistant-bubble:after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 30px;
+            border-width: 8px 8px 0 8px;
+            border-style: solid;
+            border-color: #2c7da0 transparent transparent transparent;
+        }
+
+        /* cards and forms */
+        .card-modern {
+            background: white;
+            border-radius: 32px;
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02), 0 0 0 1px #eef2f8;
+        }
+
+        .card-modern h3 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .card-modern p {
+            font-size: 16px;
+            color: #334155;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 28px;
+        }
+
+        .stat-card {
+            background: #fafcff;
+            border-radius: 28px;
+            padding: 28px;
+            text-align: center;
+            border: 1px solid #eef2f8;
+        }
+
+        .stat-number {
+            font-size: 52px;
+            font-weight: 800;
+            color: #2c7da0;
+        }
+
+        .stat-card div:last-child {
+            font-size: 16px;
+            font-weight: 600;
+            color: #475569;
+            margin-top: 8px;
+        }
+
+        .progress-bar-smooth {
+            height: 10px;
+            background: #eef2f8;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #2c7da0;
+            width: 0%;
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        .rx-item {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 20px 28px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #eef2f8;
+        }
+
+        .rx-item strong {
+            font-size: 18px;
+        }
+
+        .log-terminal {
+            background: #f8fafd;
+            border-radius: 28px;
+            padding: 24px;
+            font-family: monospace;
+            font-size: 13px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 15px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: #2c7da0;
+            color: white;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1.5px solid #cbd5e1;
+        }
+
+        input,
+        select {
+            padding: 16px 26px;
+            border-radius: 80px;
+            border: 1.5px solid #e2e8f0;
+            font-size: 16px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #2c7da0;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(44, 125, 160, 0.1);
+        }
+
+        .toast-stack {
+            position: fixed;
+            bottom: 110px;
+            right: 35px;
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toast {
+            background: white;
+            padding: 14px 28px;
+            border-radius: 80px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #2c7da0;
+            font-weight: 600;
+        }
+
+        @media (max-width: 780px) {
+            section {
+                padding: 60px 24px;
+            }
+
+            .hero-text h1 {
+                font-size: 44px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .canvas-toolbar {
+                gap: 8px;
+                padding: 8px 16px;
+            }
+
+            .tool-btn span {
+                display: none;
+            }
+
+            .ai-assistant {
+                width: 64px;
+                height: 64px;
+                font-size: 38px;
+                bottom: 20px;
+                left: 20px;
+            }
+
+            .assistant-bubble {
+                display: none;
+            }
+
+            .wash {
+                opacity: 0.1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Artistic Background Elements -->
+    <div class="art-bg">
+        <div class="wash wash-1"></div>
+        <div class="wash wash-2"></div>
+        <div class="wash wash-3"></div>
+    </div>
+    <div class="grid-subtle"></div>
+    <div class="noise"></div>
+    <div class="brush-stroke"></div>
+    <div class="brush-stroke-left"></div>
+    <div class="dot dot-1"></div>
+    <div class="dot dot-2"></div>
+    <div class="dot dot-3"></div>
+    <div class="dot dot-4"></div>
+
+    <!-- Navigation -->
+    <div class="main-nav">
+        <div class="nav-logo">MediScript AI</div>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How it works</a>
+            <a href="#team">Team</a>
+            <a href="#app">Launch App</a>
+        </div>
+        <a href="login/login.html" class="launch-btn"><i class="fas fa-sign-in-alt"></i> Login</a>
+        <a href="signup/signup.html" class="launch-btn" style="background:#6c757d;"><i class="fas fa-user-plus"></i>
+            Sign Up</a>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home">
+        <div class="hero">
+            <div class="hero-text">
+                <h1>Handwriting <br>to Prescription, <br>Intelligently.</h1>
+                <p>MediScript AI turns your handwritten medicine names into structured digital prescriptions. Train your
+                    own handwriting model, add to Rx, and generate PDFs – all in one beautiful canvas.</p>
+                <div class="btn-group">
+                    <a href="#app" class="btn-primary"><i class="fas fa-stethoscope"></i> Try the Canvas</a>
+                    <a href="#features" class="btn-outline">Explore features →</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&auto=format"
+                    alt="Doctor writing prescription">
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+        <h2 class="section-title">Designed for modern clinicians</h2>
+        <div class="section-sub">Everything you need to bridge handwritten notes and digital records.</div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-pen-fancy"></i></div>
+                <h3>Natural Canvas</h3>
+                <p>Write any medicine name freely. Our AI recognizes your handwriting in real time.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                <h3>Personal Training</h3>
+                <p>Train the model on your own writing style. Better accuracy over time.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-file-prescription"></i></div>
+                <h3>Instant Rx</h3>
+                <p>Add recognized medicines to a digital prescription, edit dosage, and export PDF.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-robot"></i></div>
+                <h3>AI Suggestions</h3>
+                <p>Smart dosage and frequency recommendations based on medicine name.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how-it-works">
+        <h2 class="section-title">How it works</h2>
+        <div class="section-sub">Three simple steps to go from handwriting to a ready to use prescription.</div>
+        <div class="steps-grid">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Write</h3>
+                <p>Use the canvas to write a medicine name naturally, just like on paper.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Recognize</h3>
+                <p>AI instantly reads your handwriting and shows the medicine name.</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Prescribe</h3>
+                <p>Add to prescription, adjust dosage, and generate a PDF.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section with real photos -->
+    <section id="team">
+        <h2 class="section-title">Built by experts</h2>
+        <div class="section-sub">A diverse team of clinicians, engineers, and designers.</div>
+        <div class="team-grid">
+            <div class="team-member">
+                <div class="avatar"><img
+                        src="https://tse2.mm.bing.net/th/id/OIP.yJG2mHObj-YsewT_WuYE5AHaE7?rs=1&pid=ImgDetMain&o=7&rm=3"
+                        alt="Dr. Aisha Khan"></div>
+                <h3>Sarah Qasim</h3>
+                <p>AI Engineer</p>
+            </div>
+            <div class="team-member">
+                <div class="avatar"><img
+                        src="https://tse2.mm.bing.net/th/id/OIP.yJG2mHObj-YsewT_WuYE5AHaE7?rs=1&pid=ImgDetMain&o=7&rm=3"
+                        alt="Marco Rodriguez"></div>
+                <h3>Mahnoor Muzaffar</h3>
+                <p>ML Engineer</p>
+            </div>
+            <div class="team-member">
+                <div class="avatar"><img
+                        src="https://tse2.mm.bing.net/th/id/OIP.yJG2mHObj-YsewT_WuYE5AHaE7?rs=1&pid=ImgDetMain&o=7&rm=3"
+                        alt="Yuki Tanaka"></div>
+                <h3>Sarah Qasim</h3>
+                <p>UI/UX Designer</p>
+            </div>
+            <div class="team-member">
+                <div class="avatar"><img
+                        src="https://tse2.mm.bing.net/th/id/OIP.yJG2mHObj-YsewT_WuYE5AHaE7?rs=1&pid=ImgDetMain&o=7&rm=3"
+                        alt="James Okafor"></div>
+                <h3>Mahnoor Muzaffar</h3>
+                <p>Database Administrator</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2025 MediScript AI — Intelligent handwriting recognition for healthcare</p>
+        <p style="margin-top: 18px; font-size: 14px;"><i class="fas fa-heart" style="color:#2c7da0;"></i> Built for
+            clinicians, by innovators</p>
+    </footer>
+
+    <div class="toast-stack" id="toastStack"></div>
+
+    <script>
+        // ---------- ORIGINAL JAVASCRIPT (100% UNCHANGED) ----------
+        const API_BASE = 'http://127.0.0.1:5000';
+        let state = {
+            strokes: [], undone: [], currentStroke: [], isDrawing: false, liveEnabled: true,
+            lastText: '', lastConf: 0,
+            medicines: [],
+            trainSamples: 0, trainLabels: 0, modelTrained: false
+        };
+        let canvas, ctx;
+
+        const recognizedSpan = document.getElementById('recogText');
+        const confSpan = document.getElementById('confPill');
+        const addFloat = document.getElementById('floatAddBtn');
+        const undoBtn = document.getElementById('undoCanvas');
+        const redoBtn = document.getElementById('redoCanvas');
+        const clearCanvasBtn = document.getElementById('clearCanvasFull');
+        const penSlider = document.getElementById('penSize');
+        const liveCheck = document.getElementById('liveRecog');
+        const trainLabelInput = document.getElementById('trainLabelInput');
+        const saveTrain = document.getElementById('saveTrainSample');
+        const trainModelBtn = document.getElementById('trainModelBtn');
+        const clearTrain = document.getElementById('clearTrainData');
+        const printRx = document.getElementById('printRx');
+        const downloadRx = document.getElementById('downloadRx');
+        const clearRx = document.getElementById('clearRx');
+        const rxContainer = document.getElementById('rxList');
+        const fullLogDiv = document.getElementById('fullLog');
+        const trainMini = document.getElementById('trainMiniLog');
+        const globalStatusSpan = document.getElementById('globalStatus');
+
+        // AI assistant dynamic messages
+        const aiAssistantDiv = document.getElementById('aiAssistant');
+        const assistantMsgSpan = document.getElementById('assistantMsg');
+        let lastMsgTimeout;
+        function updateAssistantMessage(msg, duration = 3000) {
+            if (assistantMsgSpan) {
+                assistantMsgSpan.innerText = msg;
+                if (lastMsgTimeout) clearTimeout(lastMsgTimeout);
+                lastMsgTimeout = setTimeout(() => {
+                    assistantMsgSpan.innerText = "✨ Need help? Click me!";
+                }, duration);
+            }
+        }
+        if (aiAssistantDiv) {
+            aiAssistantDiv.addEventListener('click', () => {
+                const activeTab = document.querySelector('.tab-content.active').id;
+                if (activeTab === 'writeTab') updateAssistantMessage("✍️ Write a medicine name on the canvas. I'll recognize it!", 4000);
+                else if (activeTab === 'trainTab') updateAssistantMessage("📚 Draw a medicine, enter its name, click 'Save'. Then train me!", 4500);
+                else if (activeTab === 'prescriptionTab') updateAssistantMessage("💊 Recognized medicines appear here. You can edit dosage & print PDF.", 4000);
+                else if (activeTab === 'logsTab') updateAssistantMessage("📜 Check system logs and API status here.", 3000);
+                else updateAssistantMessage("🚀 Use the tabs above to navigate. I'm here to help!", 3500);
+            });
+        }
+
+        function showToast(msg, type = 'info') {
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i> ${msg}`;
+            document.getElementById('toastStack').appendChild(t);
+            setTimeout(() => t.remove(), 2500);
+            if (type === 'success') updateAssistantMessage("✓ " + msg, 2500);
+        }
+        function addLog(msg, type = 'info', isTrain = false) {
+            const entry = document.createElement('div');
+            entry.style.borderBottom = '1px solid #e2e8f0';
+            entry.style.padding = '6px 0';
+            const time = new Date().toLocaleTimeString();
+            entry.innerHTML = `[${time}] ${msg}`;
+            fullLogDiv.appendChild(entry);
+            fullLogDiv.scrollTop = fullLogDiv.scrollHeight;
+            if (isTrain && trainMini) { const me = entry.cloneNode(true); trainMini.appendChild(me); trainMini.scrollTop = trainMini.scrollHeight; }
+            while (fullLogDiv.children.length > 200) fullLogDiv.removeChild(fullLogDiv.children[0]);
+        }
+        function resizeCanvasToFill() {
+            if (!canvas) return;
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = Math.min(520, container.clientHeight);
+            drawAll();
+        }
+        function normalizePoint(x, y) { const rect = canvas.getBoundingClientRect(); return [(x - rect.left) / rect.width, (y - rect.top) / rect.height]; }
+        function denX(x) { return x * canvas.width; }
+        function denY(y) { return y * canvas.height; }
+        function drawAll() {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.lineWidth = penSlider.value;
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            state.strokes.forEach(stroke => { if (stroke.length < 2) return; ctx.beginPath(); ctx.moveTo(denX(stroke[0][0]), denY(stroke[0][1])); for (let i = 1; i < stroke.length; i++) ctx.lineTo(denX(stroke[i][0]), denY(stroke[i][1])); ctx.stroke(); });
+            if (state.currentStroke.length > 1) { ctx.beginPath(); ctx.moveTo(denX(state.currentStroke[0][0]), denY(state.currentStroke[0][1])); for (let i = 1; i < state.currentStroke.length; i++) ctx.lineTo(denX(state.currentStroke[i][0]), denY(state.currentStroke[i][1])); ctx.stroke(); }
+            document.getElementById('debugStrokes').innerText = state.strokes.length;
+        }
+        function startDraw(e) { state.isDrawing = true; state.currentStroke = []; state.undone = []; const [x, y] = normalizePoint(e.clientX, e.clientY); state.currentStroke.push([x, y]); drawAll(); }
+        function drawMove(e) { if (!state.isDrawing) return; const [x, y] = normalizePoint(e.clientX, e.clientY); state.currentStroke.push([x, y]); if (state.currentStroke.length > 2) { const last = state.currentStroke[state.currentStroke.length - 1]; const prev = state.currentStroke[state.currentStroke.length - 2]; last[0] = (last[0] + prev[0]) / 2; last[1] = (last[1] + prev[1]) / 2; } drawAll(); }
+        function endDraw() { if (state.isDrawing && state.currentStroke.length > 0) { state.strokes.push([...state.currentStroke]); state.currentStroke = []; drawAll(); if (state.liveEnabled) triggerRecognition(); } state.isDrawing = false; }
+        function clearCanvas() { state.strokes = []; state.undone = []; state.currentStroke = []; drawAll(); recognizedSpan.innerText = '—'; confSpan.innerText = '--%'; addLog('Canvas cleared', 'info'); updateAssistantMessage("Canvas cleared. Write something new!", 2000); }
+        function undo() { if (state.strokes.length) { state.undone.push(state.strokes.pop()); drawAll(); if (state.liveEnabled) triggerRecognition(); } updateAssistantMessage("Undo last stroke", 1500); }
+        function redo() { if (state.undone.length) { state.strokes.push(state.undone.pop()); drawAll(); if (state.liveEnabled) triggerRecognition(); } updateAssistantMessage("Redo stroke", 1500); }
+        async function triggerRecognition() { if (state.strokes.length === 0) return; try { const res = await fetch(`${API_BASE}/predict`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ strokes: state.strokes }) }); const data = await res.json(); const fullText = data.text || '—'; const conf = Math.round((data.confidence || 0) * 100); state.lastText = fullText; state.lastConf = conf; recognizedSpan.innerText = fullText; confSpan.innerText = `${conf}%`; document.getElementById('debugLast').innerText = fullText; addLog(`Recognized: "${fullText}" (${conf}%)`, 'success'); updateAssistantMessage(`Recognized: ${fullText}`, 2500); } catch (e) { recognizedSpan.innerText = 'Error'; addLog(`Recog error: ${e.message}`, 'error'); } }
+        function renderPrescription() { rxContainer.innerHTML = ''; if (state.medicines.length === 0) { rxContainer.innerHTML = '<div style="text-align:center;padding:40px;">✨ No medicines yet — draw & add ✨</div>'; return; } state.medicines.forEach((med, idx) => { const div = document.createElement('div'); div.className = 'rx-item'; div.innerHTML = `<div><strong>${escapeHtml(med.name)}</strong><br><small>${med.dosage} | ${med.frequency} | ${med.duration}</small></div><div><button class="btn btn-outline" style="padding:4px 12px;" onclick="editMed(${idx})"><i class="fas fa-edit"></i></button><button class="btn btn-outline" style="padding:4px 12px; border-color:#fecaca;" onclick="delMed(${idx})"><i class="fas fa-trash"></i></button></div>`; rxContainer.appendChild(div); }); }
+        window.editMed = function (idx) { let m = state.medicines[idx]; let d = prompt('Dosage', m.dosage); let f = prompt('Frequency', m.frequency); let dur = prompt('Duration', m.duration); if (d) m.dosage = d; if (f) m.frequency = f; if (dur) m.duration = dur; renderPrescription(); addLog(`Edited ${m.name}`, 'info'); updateAssistantMessage(`Edited ${m.name}`, 2000); };
+        window.delMed = function (idx) { let removed = state.medicines.splice(idx, 1)[0]; renderPrescription(); addLog(`Removed ${removed.name}`, 'warning'); updateAssistantMessage(`Removed ${removed.name}`, 2000); };
+        function clearPrescription() { if (confirm('Clear all medicines?')) { state.medicines = []; renderPrescription(); addLog('Prescription cleared', 'warning'); updateAssistantMessage("Prescription cleared", 2000); } }
+        async function downloadPDF() { if (!state.medicines.length) { showToast('No medicines', 'error'); return; } const data = { patient: { name: document.getElementById('patName').value, age: document.getElementById('patAge').value, gender: document.getElementById('patGender').value }, doctor: document.getElementById('docName').value, medicines: state.medicines, date: new Date().toLocaleDateString() }; try { const res = await fetch(`${API_BASE}/generate_prescription`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); const blob = await res.blob(); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Rx_${Date.now()}.pdf`; a.click(); URL.revokeObjectURL(url); addLog('PDF downloaded', 'success'); showToast('PDF ready', 'success'); } catch (e) { addLog('PDF failed, printing', 'error'); window.print(); } }
+        function printPrescription() { if (state.medicines.length) window.print(); else showToast('No medicines', 'error'); }
+        async function addRecognizedToRx() { if (!state.lastText || state.lastText === '—') { showToast('Recognize a medicine first', 'error'); updateAssistantMessage("Write and recognize a medicine first!", 2500); return; } let dosage = '500mg', freq = '2x daily', dur = '5 days'; try { const sug = await fetch(`${API_BASE}/suggest_dosage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ medicine_name: state.lastText }) }); const sugData = await sug.json(); if (sugData.dosage) dosage = sugData.dosage; if (sugData.frequency) freq = sugData.frequency; } catch (e) { } const med = { id: Date.now(), name: state.lastText, dosage, frequency: freq, duration: dur }; state.medicines.push(med); renderPrescription(); addLog(`✅ Added "${med.name}" to Rx`, 'success'); clearCanvas(); showToast(`${med.name} added`, 'success'); updateAssistantMessage(`Added ${med.name} to prescription!`, 3000); }
+        async function fetchTrainStats() { try { const res = await fetch(`${API_BASE}/training_stats`); const data = await res.json(); if (data.success) { state.trainSamples = data.stats.total_samples; state.trainLabels = data.stats.unique_labels; document.getElementById('trainSamples').innerText = state.trainSamples; document.getElementById('trainLabels').innerText = state.trainLabels; document.getElementById('debugSamples').innerText = state.trainSamples; const prog = Math.min(100, (state.trainSamples / 10) * 100); document.getElementById('trainProgressFill').style.width = `${prog}%`; document.getElementById('currentSampleCount').innerText = state.trainSamples; if (state.trainSamples >= 3) trainModelBtn.disabled = false; else trainModelBtn.disabled = true; } } catch (e) { } }
+        async function saveTrainSample() { const label = trainLabelInput.value.trim(); if (!label) { showToast('Enter label', 'error'); return; } if (state.strokes.length === 0) { showToast('Write on canvas', 'error'); return; } const isSentence = label.includes(' ') && (/\d+\s*(mg|g|mcg|ml)/i.test(label) || /\d+x?\s*(daily|day|hours?)/i.test(label) || label.split(' ').length >= 3); const endpoint = isSentence ? '/train_sentence' : '/train'; const body = isSentence ? { strokes: state.strokes, text: label } : { strokes: state.strokes, label: label }; try { const res = await fetch(`${API_BASE}${endpoint}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); const data = await res.json(); if (data.success) { addLog(`📚 ${isSentence ? 'Sentence' : 'Sample'} saved: "${label}"`, 'success', true); clearCanvas(); trainLabelInput.value = ''; await fetchTrainStats(); const health = await fetch(`${API_BASE}/health`); const hd = await health.json(); if (hd.personal_model_loaded) state.modelTrained = true; globalStatusSpan.innerText = state.modelTrained ? 'Model: Active' : 'Model: Pending'; updateAssistantMessage(`Sample "${label}" saved! Train the model when you have ≥3 samples.`, 3500); } else throw new Error(data.error); } catch (e) { addLog(`Train error: ${e.message}`, 'error', true); } }
+        async function trainFullModel() { addLog('🚀 Training model...', 'info', true); trainModelBtn.disabled = true; trainModelBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Training'; try { const res = await fetch(`${API_BASE}/train_model`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ epochs: 15 }) }); const data = await res.json(); if (data.success) { addLog(`✅ Model trained! Acc: ${data.accuracy}`, 'success', true); state.modelTrained = true; globalStatusSpan.innerText = 'Model: Active'; updateAssistantMessage(`Model trained with accuracy ${data.accuracy}! Now recognition is better.`, 4000); } else throw new Error(data.error); } catch (e) { addLog(`Training failed: ${e.message}`, 'error', true); } finally { trainModelBtn.disabled = false; trainModelBtn.innerHTML = '<i class="fas fa-brain"></i> Train Model'; } }
+        async function clearAllTraining() { if (confirm('Delete all training data?')) { await fetch(`${API_BASE}/clear_training`, { method: 'POST' }); state.modelTrained = false; await fetchTrainStats(); globalStatusSpan.innerText = 'Model: Idle'; addLog('All training data cleared', 'warning', true); updateAssistantMessage("Training data cleared. You can start fresh.", 3000); } }
+        function escapeHtml(str) { return str.replace(/[&<>]/g, function (m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+        function switchTab(tabId) { document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active')); document.getElementById(`${tabId}Tab`).classList.add('active'); document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active')); document.querySelector(`.nav-tab[data-tab="${tabId}"]`).classList.add('active'); if (tabId === 'write') setTimeout(() => resizeCanvasToFill(), 50); let msg = ""; if (tabId === 'write') msg = "✍️ Canvas is ready. Write any medicine name!"; else if (tabId === 'train') msg = "📚 Train me: draw a medicine, enter name, click Save. Then press Train Model."; else if (tabId === 'prescription') msg = "💊 Your prescriptions appear here. Use + button to add from canvas."; else if (tabId === 'logs') msg = "📜 System logs – check recognition and training activity."; if (msg) updateAssistantMessage(msg, 4000); }
+        async function init() {
+            canvas = document.getElementById('fullCanvas'); ctx = canvas.getContext('2d');
+            window.addEventListener('resize', () => { resizeCanvasToFill(); drawAll(); });
+            resizeCanvasToFill();
+            canvas.addEventListener('mousedown', startDraw); window.addEventListener('mousemove', drawMove); window.addEventListener('mouseup', endDraw);
+            canvas.addEventListener('touchstart', e => { e.preventDefault(); startDraw(e.touches[0]); }); window.addEventListener('touchmove', e => { if (state.isDrawing) { e.preventDefault(); drawMove(e.touches[0]); } }); window.addEventListener('touchend', endDraw);
+            penSlider.addEventListener('input', () => drawAll()); liveCheck.addEventListener('change', e => state.liveEnabled = e.target.checked);
+            clearCanvasBtn.addEventListener('click', clearCanvas); undoBtn.addEventListener('click', undo); redoBtn.addEventListener('click', redo);
+            addFloat.addEventListener('click', addRecognizedToRx); saveTrain.addEventListener('click', saveTrainSample); trainModelBtn.addEventListener('click', trainFullModel); clearTrain.addEventListener('click', clearAllTraining);
+            printRx.addEventListener('click', printPrescription); downloadRx.addEventListener('click', downloadPDF); clearRx.addEventListener('click', clearPrescription);
+            document.querySelectorAll('.nav-tab').forEach(tab => { tab.addEventListener('click', () => switchTab(tab.getAttribute('data-tab'))); });
+            document.getElementById('rxDate').innerText = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+            await fetchTrainStats();
+            try { const health = await fetch(`${API_BASE}/health`); const hdata = await health.json(); document.getElementById('apiStat').innerText = 'Connected'; if (hdata.personal_model_loaded) state.modelTrained = true; globalStatusSpan.innerText = state.modelTrained ? 'Model: Active' : 'Model: Idle'; addLog('✅ Backend ready', 'success'); } catch (e) { document.getElementById('apiStat').innerText = 'Disconnected'; addLog('⚠️ Backend not running', 'error'); }
+            renderPrescription(); addLog('🎉 Full experience ready', 'success');
+            updateAssistantMessage("👋 Hi! I'm your AI assistant. Click me for tips!", 5000);
+        }
+        init();
+    </script>
+</body>
+
+</html>

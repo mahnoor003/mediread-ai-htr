@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MediRead AI — Signup</title>
+  <link rel="stylesheet" href="signup.css">
+</head>
+
+<body>
+  <div class="signup-container">
+    <div class="signup-card glass">
+      <h1 class="title">MediRead AI</h1>
+      <h2 class="subtitle">Create Account</h2>
+
+      <form id="signupForm">
+
+        <div class="input-group">
+          <label>Full Name</label>
+          <input type="text" id="name" required>
+        </div>
+
+        <div class="input-group">
+          <label>Email</label>
+          <input type="email" id="email" required>
+        </div>
+
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="password" required>
+        </div>
+
+        <div class="input-group">
+          <label>Select Role</label>
+          <select id="role" required>
+            <option value="">-- Choose Role --</option>
+            <option value="doctor">Doctor</option>
+            <option value="pharmacist">Pharmacist</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn">Create Account</button>
+
+        <p class="route-text">
+          Already have an account? <a href="login.html">Login here</a>
+        </p>
+
+        <p class="error-msg" id="errorMsg"></p>
+        <p class="success-msg" id="successMsg"></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="signup.js"></script>
+</body>
+</html>

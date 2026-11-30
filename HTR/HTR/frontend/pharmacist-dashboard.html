@@ -1,0 +1,1090 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacist Dashboard | MediScript AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* ========== ORIGINAL STYLES (unchanged) ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #eef2f9 0%, #f8fafd 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            border-right: 1px solid rgba(0, 0, 0, 0.04);
+            padding: 32px 20px;
+            transition: all 0.3s;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 48px;
+            padding-left: 12px;
+            color: #1e2a3e;
+        }
+
+        .sidebar-header i {
+            font-size: 32px;
+            background: linear-gradient(135deg, #2c7da0, #1f5e7a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            margin: 8px 0;
+            border-radius: 28px;
+            color: #334155;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .nav-item i {
+            width: 24px;
+        }
+
+        .nav-item:hover {
+            background: rgba(44, 125, 160, 0.08);
+            color: #2c7da0;
+        }
+
+        .nav-item.active {
+            background: #2c7da0;
+            color: white;
+            box-shadow: 0 8px 16px rgba(44, 125, 160, 0.2);
+        }
+
+        .sidebar-footer {
+            padding-top: 24px;
+            border-top: 1px solid #eef2f8;
+            font-size: 12px;
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        /* Main content */
+        .main-content {
+            margin-left: 280px;
+            padding: 28px 32px;
+            transition: margin-left 0.3s;
+        }
+
+        .premium-header {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            border-radius: 32px;
+            padding: 18px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e2a3e, #2c7da0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(145deg, #2c7da0, #1f5e7a);
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.05);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 24px -8px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-info h3 {
+            font-size: 32px;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            background: #eef2ff;
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2c7da0;
+            font-size: 26px;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+        }
+
+        .search-card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .search-field {
+            display: flex;
+            gap: 16px;
+            background: #f8fafd;
+            border-radius: 80px;
+            padding: 6px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .search-field input {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .search-field button {
+            background: #2c7da0;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .prescription-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #eef2f8;
+            transition: 0.2s;
+        }
+
+        .prescription-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
+        }
+
+        .token-badge {
+            background: #2c7da0;
+            color: white;
+            padding: 4px 14px;
+            border-radius: 60px;
+            display: inline-block;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .medicine-item {
+            background: #f8fafc;
+            padding: 10px 14px;
+            border-radius: 16px;
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-dispense {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .btn-dispensed {
+            background: #e2e8f0;
+            color: #475569;
+            cursor: not-allowed;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 48px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content input,
+        .modal-content select {
+            width: 100%;
+            margin: 12px 0;
+            padding: 14px;
+            border-radius: 60px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        .btn-primary {
+            background: #2c7da0;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 10px 24px;
+            border-radius: 60px;
+            cursor: pointer;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .view.active-view {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eef2f8;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 700;
+        }
+
+        .low-stock {
+            background-color: #fee2e2 !important;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 32px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, #2c7da0, #1f5e7a);
+            padding: 32px;
+            text-align: center;
+            color: white;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 48px;
+            color: #2c7da0;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .profile-role {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .profile-body {
+            padding: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 60px;
+            border: 1px solid #e2e8f0;
+            font-size: 15px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 3px rgba(44, 125, 160, 0.1);
+        }
+
+        .btn-danger {
+            background: white;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+        }
+
+        .btn-danger:hover {
+            background: #fee2e2;
+            border-color: #b91c1c;
+        }
+
+        @media (max-width: 980px) {
+            .sidebar {
+                width: 90px;
+                padding: 20px 12px;
+            }
+
+            .sidebar-header span,
+            .nav-item span {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 90px;
+            }
+
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-prescription-bottle"></i>
+            <span>Pharmacy<br>Portal</span>
+        </div>
+        <div class="sidebar-nav">
+            <div class="nav-item active" data-view="dashboard">
+                <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+            </div>
+            <div class="nav-item" data-view="search">
+                <i class="fas fa-search"></i><span>Search Prescriptions</span>
+            </div>
+            <div class="nav-item" data-view="dispensed">
+                <i class="fas fa-check-circle"></i><span>Dispensed History</span>
+            </div>
+            <div class="nav-item" data-view="inventory">
+                <i class="fas fa-boxes"></i><span>Inventory</span>
+            </div>
+            <div class="nav-item" data-view="settings">
+                <i class="fas fa-user-cog"></i><span>Account Settings</span>
+            </div>
+        </div>
+        <div class="sidebar-footer">
+            <i class="fas fa-heart" style="color:#2c7da0;"></i> v1.0
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="premium-header">
+            <div class="logo-area">
+                <i class="fas fa-chart-line" style="font-size: 26px; color:#2c7da0;"></i>
+                <span class="logo-text">Pharmacist Control Center</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <div class="user-avatar" id="userAvatarBtn"><i class="fas fa-user"></i></div>
+                <button id="logoutBtnPharm" class="btn-outline" style="padding: 8px 20px;"><i
+                        class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+
+        <!-- DASHBOARD VIEW -->
+        <div id="view-dashboard" class="view active-view">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="totalToday">-</h3>
+                        <p>Prescriptions Today</p>
+                    </div>
+                    <div class="stat-icon"><i class="fas fa-calendar-day"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="totalDispensed">-</h3>
+                        <p>Total Dispensed</p>
+                    </div>
+                    <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="pendingCount">-</h3>
+                        <p>Pending</p>
+                    </div>
+                    <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="uniquePatients">-</h3>
+                        <p>Unique Patients</p>
+                    </div>
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="lowStockCount">-</h3>
+                        <p>Low Stock Items</p>
+                    </div>
+                    <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                </div>
+            </div>
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-line"></i> Prescription Trends (Last 7 days)</h3>
+                    <canvas id="trendChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-bar"></i> Top Dispensed Medicines</h3>
+                    <canvas id="topMedsChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3><i class="fas fa-history"></i> Recent Dispensed Activity</h3>
+                <div id="recentActivity"></div>
+            </div>
+        </div>
+
+        <!-- SEARCH VIEW -->
+        <div id="view-search" class="view">
+            <div class="search-card">
+                <div class="search-field">
+                    <input type="text" id="searchInput" placeholder="Enter token (6 digits) or patient name...">
+                    <button id="searchBtn"><i class="fas fa-search"></i> Search</button>
+                </div>
+            </div>
+            <div id="resultsContainer"></div>
+        </div>
+
+        <!-- DISPENSED HISTORY VIEW -->
+        <div id="view-dispensed" class="view">
+            <div class="chart-card">
+                <h3><i class="fas fa-check-circle"></i> Dispensed Prescriptions</h3>
+                <div style="overflow-x: auto;">
+                    <table id="dispensedTable">
+                        <thead>
+                            <tr>
+                                <th>Token</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Medicines</th>
+                                <th>Dispensed On</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dispensedTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- INVENTORY VIEW -->
+        <div id="view-inventory" class="view">
+            <div class="chart-card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3><i class="fas fa-boxes"></i> Medicine Inventory</h3>
+                    <button id="addInventoryBtn" class="btn-primary" style="background: #10b981;"><i
+                            class="fas fa-plus"></i> Add Medicine</button>
+                </div>
+                <div style="overflow-x: auto; margin-top: 20px;">
+                    <table id="inventoryTable">
+                        <thead>
+                            <tr>
+                                <th>Medicine</th>
+                                <th>Dosage</th>
+                                <th>Stock</th>
+                                <th>Unit</th>
+                                <th>Low Stock Alert</th>
+                                <th>Alternatives</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACCOUNT SETTINGS VIEW -->
+        <div id="view-settings" class="view">
+            <div class="profile-card">
+                <div class="profile-header">
+                    <div class="profile-avatar"><i class="fas fa-user-md"></i></div>
+                    <div class="profile-name" id="profileNameDisplay">Loading...</div>
+                    <div class="profile-role">Pharmacist</div>
+                </div>
+                <div class="profile-body">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Full Name</label>
+                        <input type="text" id="accName" placeholder="Full Name">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> Email Address</label>
+                        <input type="email" id="accEmail" placeholder="Email">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-lock"></i> New Password</label>
+                        <input type="password" id="accPassword" placeholder="Leave blank to keep current">
+                        <small style="color:#64748b;">Only fill if you want to change your password</small>
+                    </div>
+                    <div style="display: flex; gap: 16px; margin-top: 32px;">
+                        <button id="updateAccountBtn" class="btn-primary"><i class="fas fa-save"></i> Update
+                            Profile</button>
+                        <button id="deleteAccountBtn" class="btn-outline btn-danger"><i class="fas fa-trash-alt"></i>
+                            Delete My Account</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventory Add/Edit Modal -->
+    <div id="inventoryModal" class="modal">
+        <div class="modal-content">
+            <h2 id="inventoryModalTitle">Add Medicine</h2>
+            <input type="hidden" id="invId">
+            <input type="text" id="invName" placeholder="Medicine Name *">
+            <input type="text" id="invDosage" placeholder="Dosage (e.g., 500mg)">
+            <input type="number" id="invStock" placeholder="Stock Quantity *" min="0">
+            <input type="text" id="invUnit" placeholder="Unit (tablet, capsule, ml)" value="tablet">
+            <input type="number" id="invThreshold" placeholder="Low Stock Threshold" value="50">
+            <input type="text" id="invAlternatives" placeholder="Alternatives (comma separated)">
+            <div class="modal-actions">
+                <button id="saveInventoryBtn" class="btn-primary">Save</button>
+                <button id="closeInventoryModal" class="btn-outline">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="accountModal" class="modal" style="display:none;"></div>
+
+    <script>
+        // ========== GLOBALS ==========
+        let trendChart = null, topMedsChart = null;
+
+        function showToast(msg, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.cssText = 'position:fixed; bottom:20px; right:20px; background:white; padding:12px 24px; border-radius:60px; box-shadow:0 8px 20px rgba(0,0,0,0.1); border-left:4px solid #2c7da0; z-index:2000; font-weight:500;';
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i> ${msg}`;
+            if (type === 'error') toast.style.borderLeftColor = '#b91c1c';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ---------- SIDEBAR NAVIGATION ----------
+        const views = ['dashboard', 'search', 'dispensed', 'inventory', 'settings'];
+        function showView(viewId) {
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.toggle('active-view', v === viewId);
+            });
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.view === viewId);
+            });
+            if (viewId === 'dashboard') loadDashboardStats();
+            if (viewId === 'dispensed') loadDispensedHistory();
+            if (viewId === 'inventory') loadInventory();
+            if (viewId === 'settings') loadAccountInfo();
+        }
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => showView(item.dataset.view));
+        });
+
+        // ---------- DASHBOARD ----------
+        async function loadDashboardStats() {
+            try {
+                const res = await fetch('/api/pharmacist/stats', { credentials: 'include' });
+                const stats = await res.json();
+                document.getElementById('totalToday').innerText = stats.today_prescriptions || 0;
+                document.getElementById('totalDispensed').innerText = stats.total_dispensed || 0;
+                document.getElementById('pendingCount').innerText = (stats.total_prescriptions - (stats.total_dispensed || 0)) || 0;
+                document.getElementById('uniquePatients').innerText = stats.unique_patients || 0;
+                document.getElementById('lowStockCount').innerText = stats.low_stock_count || 0;
+
+                const dates = stats.daily_counts?.map(d => d._id) || [];
+                const counts = stats.daily_counts?.map(d => d.count) || [];
+                if (trendChart) trendChart.destroy();
+                const ctx = document.getElementById('trendChart').getContext('2d');
+                trendChart = new Chart(ctx, {
+                    type: 'line',
+                    data: { labels: dates, datasets: [{ label: 'Prescriptions', data: counts, borderColor: '#2c7da0', tension: 0.3, fill: true, backgroundColor: 'rgba(44,125,160,0.1)' }] },
+                    options: { responsive: true, maintainAspectRatio: true }
+                });
+
+                const meds = stats.top_medicines || [{ name: "Paracetamol", count: 12 }, { name: "Amoxicillin", count: 8 }, { name: "Ibuprofen", count: 5 }];
+                if (topMedsChart) topMedsChart.destroy();
+                const medCtx = document.getElementById('topMedsChart').getContext('2d');
+                topMedsChart = new Chart(medCtx, {
+                    type: 'bar',
+                    data: { labels: meds.map(m => m.name), datasets: [{ label: 'Times Dispensed', data: meds.map(m => m.count), backgroundColor: '#2c7da0', borderRadius: 8 }] },
+                    options: { indexAxis: 'y', responsive: true }
+                });
+
+                const recent = stats.recent_dispensed || [];
+                const activityDiv = document.getElementById('recentActivity');
+                if (!recent.length) { activityDiv.innerHTML = '<div style="padding:20px; text-align:center;">No recent activity</div>'; return; }
+                let html = '';
+                for (let r of recent) {
+                    html += `<div style="display:flex; justify-content:space-between; padding:12px; border-bottom:1px solid #eef2f8;">
+                                <div><strong>${r.patient_name}</strong> - Token: ${r.token}</div>
+                                <div><small>${new Date(r.dispensed_at).toLocaleString()}</small></div>
+                            </div>`;
+                }
+                activityDiv.innerHTML = html;
+            } catch (e) { console.error(e); }
+        }
+
+        // ---------- SEARCH ----------
+        async function searchPrescription() {
+            const query = document.getElementById('searchInput').value.trim();
+            if (!query) return;
+            const res = await fetch(`/api/prescriptions/search?q=${encodeURIComponent(query)}`, { credentials: 'include' });
+            const data = await res.json();
+            const container = document.getElementById('resultsContainer');
+            if (!data.length) { container.innerHTML = '<div style="background:white; border-radius:28px; padding:40px; text-align:center;"><i class="fas fa-ban" style="font-size:48px; color:#cbd5e1;"></i><p>No prescriptions found.</p></div>'; return; }
+            let html = '';
+            for (let p of data) {
+                const isDispensed = p.status === 'dispensed';
+                html += `<div class="prescription-card" data-id="${p._id}">
+                            <div class="token-badge"><i class="fas fa-ticket-alt"></i> Token: ${p.token}</div>
+                            <div><strong>Patient:</strong> ${p.patient_name} (${p.patient_age}, ${p.patient_gender})</div>
+                            <div><strong>Doctor:</strong> ${p.doctor_name}</div>
+                            <div><strong>Date:</strong> ${new Date(p.created_at).toLocaleString()}</div>
+                            <hr style="margin:12px 0;">
+                            <strong>💊 Medicines:</strong>
+                            <div>`;
+                for (let med of p.medicines) {
+                    html += `<div class="medicine-item"><i class="fas fa-capsules"></i> ${med.name} — ${med.dosage}, ${med.frequency} (${med.duration})</div>`;
+                }
+                html += `</div>`;
+                if (!isDispensed) {
+                    html += `<button class="btn-dispense" onclick="markAsDispensed('${p._id}')"><i class="fas fa-stamp"></i> Mark as Dispensed</button>`;
+                } else {
+                    html += `<div style="margin-top:12px;"><span class="token-badge" style="background:#10b981;"><i class="fas fa-check-circle"></i> Dispensed on ${new Date(p.dispensed_at).toLocaleDateString()}</span></div>`;
+                }
+                html += `</div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        window.markAsDispensed = async function (prescriptionId) {
+            try {
+                const res = await fetch('/api/prescriptions/dispense', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+                    body: JSON.stringify({ prescription_id: prescriptionId })
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast('Prescription marked as dispensed!', 'success');
+                    searchPrescription();
+                    if (document.getElementById('view-dashboard').classList.contains('active-view')) loadDashboardStats();
+                } else {
+                    showToast(data.error || 'Failed', 'error');
+                }
+            } catch (e) { showToast('Network error', 'error'); }
+        };
+
+        // ---------- DISPENSED HISTORY (with quantity) ----------
+        function getMedicineTotalQuantity(medicine) {
+            let freqNum = 1;
+            let freqStr = medicine.frequency || '';
+            let durStr = medicine.duration || '5 days';
+
+            if (freqStr.toLowerCase().includes('x')) {
+                let match = freqStr.match(/(\d+)\s*x\s*daily/i);
+                if (match) freqNum = parseInt(match[1]);
+            } else if (freqStr.includes('+')) {
+                let parts = freqStr.split('+');
+                freqNum = parts.reduce((sum, p) => sum + (parseInt(p) > 0 ? 1 : 0), 0);
+            } else if (freqStr.toLowerCase().includes('once')) freqNum = 1;
+            else if (freqStr.toLowerCase().includes('twice')) freqNum = 2;
+            else if (freqStr.toLowerCase().includes('thrice')) freqNum = 3;
+
+            let durDays = 5;
+            let dayMatch = durStr.match(/(\d+)\s*days?/i);
+            if (dayMatch) durDays = parseInt(dayMatch[1]);
+            else {
+                let weekMatch = durStr.match(/(\d+)\s*weeks?/i);
+                if (weekMatch) durDays = parseInt(weekMatch[1]) * 7;
+                else {
+                    let numMatch = durStr.match(/\d+/);
+                    if (numMatch) durDays = parseInt(numMatch[0]);
+                }
+            }
+            return freqNum * durDays;
+        }
+
+        async function loadDispensedHistory() {
+            try {
+                const res = await fetch('/api/prescriptions/dispensed', { credentials: 'include' });
+                const data = await res.json();
+                const tbody = document.getElementById('dispensedTableBody');
+                if (!data.length) { tbody.innerHTML = '<tr><td colspan="5">No dispensed prescriptions yet.</td></tr>'; return; }
+                let html = '';
+                for (let p of data) {
+                    let medsDetails = p.medicines.map(m => {
+                        let qty = getMedicineTotalQuantity(m);
+                        return `${m.name} ${m.dosage || ''} (${qty} units)`.trim();
+                    }).join('; ');
+                    html += `<tr>
+                                <td>${p.token}</td>
+                                <td>${p.patient_name}</td>
+                                <td>${p.doctor_name}</td>
+                                <td>${medsDetails}</td>
+                                <td>${new Date(p.dispensed_at).toLocaleString()}</td>
+                            </tr>`;
+                }
+                tbody.innerHTML = html;
+            } catch (e) { console.error(e); }
+        }
+
+        // ---------- INVENTORY MANAGEMENT ----------
+        async function loadInventory() {
+            try {
+                const res = await fetch('/api/inventory', { credentials: 'include' });
+                const items = await res.json();
+                const tbody = document.getElementById('inventoryTableBody');
+                tbody.innerHTML = '';
+                for (let item of items) {
+                    const row = tbody.insertRow();
+                    row.insertCell(0).innerText = item.name;
+                    row.insertCell(1).innerText = item.dosage || '-';
+                    // Frequency column removed (was index 2)
+                    const stockCell = row.insertCell(2);   // now index 2
+                    stockCell.innerText = item.stock_quantity;
+                    if (item.stock_quantity < item.low_stock_threshold) row.classList.add('low-stock');
+                    row.insertCell(3).innerText = item.unit;
+                    row.insertCell(4).innerText = item.low_stock_threshold;
+                    row.insertCell(5).innerText = (item.alternatives || []).join(', ');
+                    const actions = row.insertCell(6);
+                    const editBtn = document.createElement('button');
+                    editBtn.innerHTML = '<i class="fas fa-edit"></i>';
+                    editBtn.className = 'edit-btn';
+                    editBtn.onclick = () => openInventoryModal(item);
+                    const delBtn = document.createElement('button');
+                    delBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+                    delBtn.className = 'delete-btn';
+                    delBtn.onclick = () => deleteInventoryItem(item._id);
+                    actions.appendChild(editBtn);
+                    actions.appendChild(delBtn);
+                }
+            } catch (e) { showToast('Failed to load inventory', 'error'); }
+        }
+
+        function openInventoryModal(item = null) {
+            const modal = document.getElementById('inventoryModal');
+            document.getElementById('invId').value = item ? item._id : '';
+            document.getElementById('invName').value = item ? item.name : '';
+            document.getElementById('invDosage').value = item ? item.dosage : '';
+            // document.getElementById('invFrequency') – removed entirely
+            document.getElementById('invStock').value = item ? item.stock_quantity : 0;
+            document.getElementById('invUnit').value = item ? item.unit : 'tablet';
+            document.getElementById('invThreshold').value = item ? item.low_stock_threshold : 50;
+            document.getElementById('invAlternatives').value = item ? (item.alternatives || []).join(', ') : '';
+            document.getElementById('inventoryModalTitle').innerText = item ? 'Edit Medicine' : 'Add Medicine';
+            modal.style.display = 'flex';
+        }
+
+        // Check if a medicine already exists (based on name + dosage + unit)
+        // Returns: 'exact', 'different', or null
+        function findExistingConflict(inventory, newMed, excludeId = null) {
+            for (let item of inventory) {
+                // Skip the current item when editing
+                if (excludeId && item._id === excludeId) continue;
+
+                if (item.name.toLowerCase() === newMed.name.toLowerCase()) {
+                    const sameDosage = (item.dosage || '') === (newMed.dosage || '');
+                    const sameUnit = (item.unit || '') === (newMed.unit || '');
+
+                    if (sameDosage && sameUnit) {
+                        return { type: 'exact', existing: item };
+                    } else {
+                        return { type: 'different_dosage_or_unit', existing: item };
+                    }
+                }
+            }
+            return null;
+        }
+
+        async function saveInventoryItem() {
+            const id = document.getElementById('invId').value;
+            const name = document.getElementById('invName').value.trim();
+            if (!name) { showToast('Medicine name required', 'error'); return; }
+
+            const newMedicine = {
+                name: name,
+                dosage: document.getElementById('invDosage').value,
+                stock_quantity: parseInt(document.getElementById('invStock').value) || 0,
+                unit: document.getElementById('invUnit').value,
+                low_stock_threshold: parseInt(document.getElementById('invThreshold').value) || 50,
+                alternatives: document.getElementById('invAlternatives').value.split(',').map(s => s.trim()).filter(s => s)
+            };
+
+            // Fetch current inventory for duplicate check
+            try {
+                const resInv = await fetch('/api/inventory', { credentials: 'include' });
+                const currentInventory = await resInv.json();
+
+                const conflict = findExistingConflict(currentInventory, newMedicine, id || null);
+
+                if (conflict) {
+                    if (conflict.type === 'exact') {
+                        showToast(`Medicine "${name}" with same dosage (${conflict.existing.dosage || '-'}) and unit (${conflict.existing.unit}) already exists.`, 'error');
+                        return;
+                    } else if (conflict.type === 'different_dosage_or_unit') {
+                        const userConfirmed = confirm(`⚠️ "${name}" already exists but with different dosage/unit.\n\nExisting: ${conflict.existing.dosage || '-'} / ${conflict.existing.unit}\nNew: ${newMedicine.dosage || '-'} / ${newMedicine.unit}\n\nDo you want to add this as a separate medicine?`);
+                        if (!userConfirmed) return;
+                    }
+                }
+
+                // Proceed with save (POST or PUT)
+                let url = '/api/inventory';
+                let method = 'POST';
+                if (id) { url = `/api/inventory/${id}`; method = 'PUT'; }
+
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(newMedicine)
+                });
+
+                if (res.ok) {
+                    showToast(id ? 'Medicine updated' : 'Medicine added', 'success');
+                    closeInventoryModal();
+                    loadInventory();
+                    if (document.getElementById('view-dashboard').classList.contains('active-view')) loadDashboardStats();
+                } else {
+                    const err = await res.json();
+                    showToast(err.error || 'Operation failed', 'error');
+                }
+            } catch (e) {
+                showToast('Failed to verify inventory', 'error');
+            }
+        }
+
+        async function deleteInventoryItem(id) {
+            if (confirm('Delete this medicine from inventory?')) {
+                const res = await fetch(`/api/inventory/${id}`, { method: 'DELETE', credentials: 'include' });
+                if (res.ok) {
+                    showToast('Medicine deleted', 'success');
+                    loadInventory();
+                } else { showToast('Delete failed', 'error'); }
+            }
+        }
+
+        function closeInventoryModal() { document.getElementById('inventoryModal').style.display = 'none'; }
+
+        // ---------- ACCOUNT & LOGOUT ----------
+        async function loadAccountInfo() {
+            const res = await fetch('/api/me', { credentials: 'include' });
+            const user = await res.json();
+            if (res.ok) {
+                document.getElementById('accName').value = user.name;
+                document.getElementById('accEmail').value = user.email;
+                document.getElementById('profileNameDisplay').innerText = user.name;
+            }
+        }
+
+        async function updateAccount() {
+            const name = document.getElementById('accName').value;
+            const email = document.getElementById('accEmail').value;
+            const password = document.getElementById('accPassword').value;
+            const payload = { name, email };
+            if (password) payload.password = password;
+            const res = await fetch('/api/me', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(payload) });
+            if (res.ok) {
+                showToast('Account updated successfully!', 'success');
+                document.getElementById('accPassword').value = '';
+                loadAccountInfo();
+            } else { showToast('Update failed', 'error'); }
+        }
+
+        async function deleteAccount() {
+            if (confirm('Permanently delete your account? This action cannot be undone.')) {
+                await fetch('/api/me', { method: 'DELETE', credentials: 'include' });
+                window.location.href = '/login/login.html';
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST', credentials: 'include' });
+            window.location.href = '/login/login.html';
+        }
+
+        // ---------- EVENT LISTENERS ----------
+        document.getElementById('searchBtn').addEventListener('click', searchPrescription);
+        document.getElementById('searchInput').addEventListener('keypress', e => { if (e.key === 'Enter') searchPrescription(); });
+        document.getElementById('logoutBtnPharm').addEventListener('click', logout);
+        document.getElementById('userAvatarBtn').addEventListener('click', () => showView('settings'));
+        document.getElementById('updateAccountBtn').addEventListener('click', updateAccount);
+        document.getElementById('deleteAccountBtn').addEventListener('click', deleteAccount);
+        document.getElementById('addInventoryBtn').addEventListener('click', () => openInventoryModal());
+        document.getElementById('saveInventoryBtn').addEventListener('click', saveInventoryItem);
+        document.getElementById('closeInventoryModal').addEventListener('click', closeInventoryModal);
+        window.onclick = e => { if (e.target === document.getElementById('inventoryModal')) closeInventoryModal(); };
+
+        // Initial load
+        loadDashboardStats();
+    </script>
+</body>
+
+</html>
+```

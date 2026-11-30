@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | MediRead AI</title>
+
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #eef2f9 0%, #f8fafd 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ---------- SIDEBAR (GLASS) ---------- */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            border-right: 1px solid rgba(0, 0, 0, 0.04);
+            padding: 32px 20px;
+            transition: all 0.3s;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 48px;
+            padding-left: 12px;
+            color: #1e2a3e;
+        }
+
+        .sidebar-header i {
+            font-size: 32px;
+            background: linear-gradient(135deg, #2c7da0, #1f5e7a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 18px;
+            margin: 8px 0;
+            border-radius: 28px;
+            color: #334155;
+            text-decoration: none;
+            transition: all 0.2s;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item:hover {
+            background: rgba(44, 125, 160, 0.08);
+            color: #2c7da0;
+        }
+
+        .nav-item.active {
+            background: #2c7da0;
+            color: white;
+            box-shadow: 0 8px 16px rgba(44, 125, 160, 0.2);
+        }
+
+        .sidebar-footer {
+            padding-top: 24px;
+            border-top: 1px solid #eef2f8;
+            font-size: 12px;
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        /* ---------- MAIN CONTENT ---------- */
+        .main-content {
+            margin-left: 280px;
+            padding: 28px 32px;
+            transition: margin-left 0.3s;
+        }
+
+        /* Glass header (same as before but inside main) */
+        .premium-header {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(16px);
+            border-radius: 32px;
+            padding: 18px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1e2a3e, #2c7da0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(145deg, #2c7da0, #1f5e7a);
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid #e2e8f0;
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Cards and grids */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            transition: 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 24px -8px rgba(0, 0, 0, 0.08);
+        }
+
+        .stat-info h3 {
+            font-size: 32px;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            background: #eef2ff;
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2c7da0;
+            font-size: 28px;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .view.active-view {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Filter bar */
+        .filter-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            padding: 12px 20px;
+            border-radius: 60px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            font-size: 14px;
+        }
+
+        .filter-bar input {
+            flex: 2;
+            min-width: 200px;
+        }
+
+        .btn-export {
+            background: #2c7da0;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Table styles */
+        .user-table {
+            background: white;
+            border-radius: 28px;
+            padding: 24px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eef2f8;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 60px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .role-doctor {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .role-pharmacist {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .role-admin {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .edit-btn,
+        .delete-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 30px;
+            transition: 0.2s;
+        }
+
+        .edit-btn {
+            color: #2c7da0;
+        }
+
+        .delete-btn {
+            color: #b91c1c;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 48px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-content input,
+        .modal-content select {
+            width: 100%;
+            margin: 12px 0;
+            padding: 14px;
+            border-radius: 60px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-primary {
+            background: #2c7da0;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 12px 28px;
+            border-radius: 60px;
+            cursor: pointer;
+        }
+
+        /* Additional styles for patient form */
+        .form-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .form-row input,
+        .form-row select {
+            flex: 1;
+            padding: 12px 20px;
+            border-radius: 60px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            font-size: 14px;
+        }
+
+        /* New styles for categorized sections */
+        .category-section {
+            margin-bottom: 32px;
+        }
+
+        .category-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #2c7da0;
+            display: inline-block;
+        }
+
+        .label-count {
+            background: #eef2ff;
+            padding: 2px 10px;
+            border-radius: 40px;
+            font-size: 13px;
+            margin-left: 12px;
+        }
+
+        @media (max-width: 980px) {
+            .sidebar {
+                width: 90px;
+                padding: 24px 12px;
+            }
+
+            .sidebar-header span,
+            .nav-item span {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 90px;
+            }
+
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-shield-alt"></i>
+            <span>MediScript<br>Admin</span>
+        </div>
+        <div class="sidebar-nav">
+            <div class="nav-item active" data-view="dashboard">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="nav-item" data-view="users">
+                <i class="fas fa-users"></i>
+                <span>User Management</span>
+            </div>
+            <div class="nav-item" data-view="patients">
+                <i class="fas fa-procedures"></i>
+                <span>Patients</span>
+            </div>
+            <div class="nav-item" data-view="prescriptions">
+                <i class="fas fa-prescription-bottle"></i>
+                <span>Prescriptions</span>
+            </div>
+            <!-- Changed from "Medicines DB" to "Trained Labels" -->
+            <div class="nav-item" data-view="trainedlabels">
+                <i class="fas fa-tags"></i>
+                <span>Trained Labels</span>
+            </div>
+            <div class="nav-item" data-view="logs">
+                <i class="fas fa-history"></i>
+                <span>System Logs</span>
+            </div>
+            <div class="nav-item" data-view="settings">
+                <i class="fas fa-user-cog"></i>
+                <span>Account Settings</span>
+            </div>
+        </div>
+        <div class="sidebar-footer">
+            <i class="fas fa-heart" style="color:#2c7da0;"></i> v1.0
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="premium-header">
+            <div class="logo-area">
+                <i class="fas fa-chart-line" style="font-size: 28px; color:#2c7da0;"></i>
+                <span class="logo-text">Admin Control Center</span>
+            </div>
+            <div class="header-actions">
+                <div class="user-avatar" id="userAvatarBtn"><i class="fas fa-user-shield"></i></div>
+                <button id="logoutBtnAdmin" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+
+        <!-- ===================== DASHBOARD VIEW ===================== -->
+        <div id="view-dashboard" class="view active-view">
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="totalRx">-</h3>
+                        <p>Total Prescriptions</p>
+                    </div>
+                    <div class="stat-icon"><i class="fas fa-prescription-bottle"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="todayRx">-</h3>
+                        <p>Today</p>
+                    </div>
+                    <div class="stat-icon"><i class="fas fa-calendar-day"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="doctorsCount">-</h3>
+                        <p>Doctors</p>
+                    </div>
+                    <div class="stat-icon"><i class="fas fa-user-md"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3 id="pharmacistsCount">-</h3>
+                        <p>Pharmacists</p>
+                    </div>
+                    <div class="stat-icon"><i class="fas fa-user-nurse"></i></div>
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-bar"></i> Daily Prescriptions (Last 7 days)</h3>
+                    <canvas id="rxChart" style="max-height: 260px;"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3><i class="fas fa-chart-pie"></i> User Distribution</h3>
+                    <canvas id="userChart" style="max-height: 260px;"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-line"></i> Most Prescribed Medicines</h3>
+                <canvas id="topMedsChart" style="max-height: 260px;"></canvas>
+            </div>
+        </div>
+
+        <!-- ===================== USER MANAGEMENT VIEW ===================== -->
+        <div id="view-users" class="view">
+            <div class="premium-header" style="margin-bottom: 20px;">
+                <h2 style="font-size: 24px;"><i class="fas fa-users"></i> User Management</h2>
+            </div>
+            <div class="filter-bar">
+                <input type="text" id="userSearch" placeholder="🔍 Search by name or email...">
+                <select id="roleFilter">
+                    <option value="all">All Roles</option>
+                    <option value="doctor">Doctor</option>
+                    <option value="pharmacist">Pharmacist</option>
+                    <option value="admin">Admin</option>
+                </select>
+                <button id="exportUsersBtn" class="btn-export"><i class="fas fa-download"></i> Export CSV</button>
+            </div>
+            <div class="user-table">
+                <table id="userTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===================== PATIENTS VIEW ===================== -->
+        <div id="view-patients" class="view">
+            <div class="premium-header" style="margin-bottom: 20px;">
+                <h2 style="font-size: 24px;"><i class="fas fa-procedures"></i> Patient Registry</h2>
+            </div>
+            <div class="user-table">
+                <h3><i class="fas fa-plus-circle"></i> Register New Patient</h3>
+                <div class="form-row">
+                    <input type="text" id="newPatientName" placeholder="Full Name *">
+                    <input type="text" id="newPatientAge" placeholder="Age (e.g., 35 years)">
+                    <select id="newPatientGender">
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
+                    <input type="text" id="newPatientPhone" placeholder="Phone (optional)">
+                    <button id="addPatientBtn" class="btn-primary">Save Patient</button>
+                </div>
+
+                <h3 style="margin-top: 32px;"><i class="fas fa-list-ul"></i> All Patients</h3>
+                <table id="patientsTable">
+                    <thead>
+                        <tr>
+                            <th>Token</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>Phone</th>
+                            <th>Registered On</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===================== PRESCRIPTIONS VIEW ===================== -->
+        <div id="view-prescriptions" class="view">
+            <div class="premium-header" style="margin-bottom: 20px;">
+                <h2 style="font-size: 24px;"><i class="fas fa-prescription-bottle"></i> Recent Prescriptions</h2>
+            </div>
+            <div class="user-table">
+                <table id="prescriptionTable">
+                    <thead>
+                        <tr>
+                            <th>Token</th>
+                            <th>Patient</th>
+                            <th>Doctor</th>
+                            <th>Medicines</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prescriptionTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ===================== TRAINED LABELS VIEW (replaces Medicines DB) ===================== -->
+        <div id="view-trainedlabels" class="view">
+            <div class="premium-header" style="margin-bottom: 20px;">
+                <h2 style="font-size: 24px;"><i class="fas fa-tags"></i> Trained Labels</h2>
+                <button id="refreshLabelsBtn" class="btn-export"><i class="fas fa-sync-alt"></i> Refresh</button>
+            </div>
+            <div class="user-table" id="trainedLabelsContainer">
+                <div style="text-align:center; padding:40px;">Loading trained labels...</div>
+            </div>
+        </div>
+
+        <!-- ===================== SYSTEM LOGS VIEW ===================== -->
+        <div id="view-logs" class="view">
+            <div class="premium-header" style="margin-bottom: 20px;">
+                <h2 style="font-size: 24px;"><i class="fas fa-history"></i> System Logs</h2>
+            </div>
+            <div class="user-table">
+                <div id="logContainer"
+                    style="font-family: monospace; font-size: 13px; max-height: 500px; overflow-y: auto;"></div>
+            </div>
+        </div>
+
+        <!-- ===================== ACCOUNT SETTINGS VIEW ===================== -->
+        <div id="view-settings" class="view">
+            <div class="premium-header" style="margin-bottom: 20px;">
+                <h2 style="font-size: 24px;"><i class="fas fa-user-cog"></i> Account Settings</h2>
+            </div>
+            <div class="user-table" style="padding: 32px;">
+                <div style="max-width: 500px; margin: 0 auto;">
+                    <input type="text" id="accName" placeholder="Full Name"
+                        style="width:100%; margin:12px 0; padding:14px; border-radius:60px; border:1px solid #e2e8f0;">
+                    <input type="email" id="accEmail" placeholder="Email"
+                        style="width:100%; margin:12px 0; padding:14px; border-radius:60px; border:1px solid #e2e8f0;">
+                    <input type="password" id="accPassword" placeholder="New Password (leave blank to keep)"
+                        style="width:100%; margin:12px 0; padding:14px; border-radius:60px; border:1px solid #e2e8f0;">
+                    <div style="display:flex; gap:16px; margin-top:24px;">
+                        <button id="updateAccountBtn" class="btn-primary">Update Account</button>
+                        <button id="deleteAccountBtn" class="btn-outline"
+                            style="border-color:#fecaca; color:#b91c1c;">Delete My Account</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editUserModal" class="modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-edit"></i> Edit User</h2>
+            <input type="hidden" id="editUserId">
+            <input type="text" id="editName" placeholder="Full Name">
+            <input type="email" id="editEmail" placeholder="Email">
+            <select id="editRole">
+                <option value="doctor">Doctor</option>
+                <option value="pharmacist">Pharmacist</option>
+                <option value="admin">Admin</option>
+            </select>
+            <div class="modal-actions" style="display:flex; gap:16px; justify-content:flex-end; margin-top:24px;">
+                <button id="saveUserBtn" class="btn-primary">Save</button>
+                <button id="closeEditModal" class="btn-outline">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- GLOBAL ----------
+        let rxChart = null, userChart = null, topMedsChart = null;
+        let allUsers = [];
+
+        // Helper: show toast
+        function showToast(msg, isError = false) {
+            const toast = document.createElement('div');
+            toast.style.cssText = 'position:fixed; bottom:20px; right:20px; background:white; padding:12px 24px; border-radius:60px; box-shadow:0 8px 20px rgba(0,0,0,0.1); border-left:4px solid #2c7da0; z-index:2000; font-weight:500;';
+            toast.innerHTML = `<i class="fas ${isError ? 'fa-exclamation-triangle' : 'fa-check-circle'}"></i> ${msg}`;
+            if (isError) toast.style.borderLeftColor = '#b91c1c';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ---------- SIDEBAR NAVIGATION ----------
+        // Added 'trainedlabels' to the views array
+        const views = ['dashboard', 'users', 'patients', 'prescriptions', 'trainedlabels', 'logs', 'settings'];
+        function showView(viewId) {
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.toggle('active-view', v === viewId);
+            });
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.toggle('active', item.dataset.view === viewId);
+            });
+            if (viewId === 'users') loadUsers();
+            if (viewId === 'patients') loadPatients();
+            if (viewId === 'prescriptions') loadRecentPrescriptions();
+            if (viewId === 'trainedlabels') loadTrainedLabels();
+            if (viewId === 'logs') loadSystemLogs();
+        }
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => showView(item.dataset.view));
+        });
+
+        // ---------- DASHBOARD STATS & CHARTS ----------
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/admin/stats', { credentials: 'include' });
+                const stats = await res.json();
+                document.getElementById('totalRx').innerText = stats.total_prescriptions;
+                document.getElementById('todayRx').innerText = stats.today_prescriptions;
+                document.getElementById('doctorsCount').innerText = stats.doctors;
+                document.getElementById('pharmacistsCount').innerText = stats.pharmacists;
+
+                const dates = stats.daily_prescriptions.map(d => d._id);
+                const counts = stats.daily_prescriptions.map(d => d.count);
+                if (rxChart) rxChart.destroy();
+                const ctx = document.getElementById('rxChart').getContext('2d');
+                rxChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels: dates, datasets: [{ label: 'Prescriptions', data: counts, backgroundColor: '#2c7da0', borderRadius: 10 }] },
+                    options: { responsive: true, maintainAspectRatio: true }
+                });
+
+                if (userChart) userChart.destroy();
+                const userCtx = document.getElementById('userChart').getContext('2d');
+                userChart = new Chart(userCtx, {
+                    type: 'doughnut',
+                    data: { labels: ['Doctors', 'Pharmacists', 'Admin'], datasets: [{ data: [stats.doctors, stats.pharmacists, 1], backgroundColor: ['#2c7da0', '#5fa8c3', '#1f5e7a'] }] },
+                    options: { responsive: true }
+                });
+            } catch (e) { console.error(e); showToast('Failed to load stats', true); }
+        }
+
+        async function loadTopMedicines() {
+            try {
+                const res = await fetch('/api/admin/top-medicines', { credentials: 'include' });
+                const data = await res.json();
+                if (topMedsChart) topMedsChart.destroy();
+                const ctx = document.getElementById('topMedsChart').getContext('2d');
+                topMedsChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: { labels: data.map(m => m.name), datasets: [{ label: 'Times Prescribed', data: data.map(m => m.count), backgroundColor: '#2c7da0' }] },
+                    options: { indexAxis: 'y', responsive: true }
+                });
+            } catch (e) {
+                console.warn('Top medicines endpoint not implemented, showing placeholder');
+                document.getElementById('topMedsChart').innerHTML = '<div style="text-align:center; padding:40px;">🔧 Endpoint /api/admin/top-medicines not yet implemented</div>';
+            }
+        }
+
+        // ---------- USER MANAGEMENT ----------
+        async function loadUsers() {
+            try {
+                const res = await fetch('/api/admin/users', { credentials: 'include' });
+                allUsers = await res.json();
+                applyUserFilters();
+            } catch (e) { showToast('Failed to load users', true); }
+        }
+        function applyUserFilters() {
+            const search = document.getElementById('userSearch').value.toLowerCase();
+            const role = document.getElementById('roleFilter').value;
+            const filtered = allUsers.filter(u =>
+                (role === 'all' || u.role === role) &&
+                (u.name.toLowerCase().includes(search) || u.email.toLowerCase().includes(search))
+            );
+            renderUserTable(filtered);
+        }
+        function renderUserTable(users) {
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = '';
+            for (let u of users) {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = u.name;
+                row.insertCell(1).innerText = u.email;
+                const roleCell = row.insertCell(2);
+                const badge = document.createElement('span');
+                badge.className = `role-badge role-${u.role}`;
+                badge.innerText = u.role.charAt(0).toUpperCase() + u.role.slice(1);
+                roleCell.appendChild(badge);
+                const actions = row.insertCell(3);
+                const editBtn = document.createElement('button'); editBtn.innerHTML = '<i class="fas fa-edit"></i>'; editBtn.className = 'edit-btn';
+                editBtn.onclick = () => openEditModal(u);
+                const delBtn = document.createElement('button'); delBtn.innerHTML = '<i class="fas fa-trash-alt"></i>'; delBtn.className = 'delete-btn';
+                delBtn.onclick = () => deleteUser(u._id);
+                actions.appendChild(editBtn); actions.appendChild(delBtn);
+            }
+        }
+        function openEditModal(user) {
+            document.getElementById('editUserId').value = user._id;
+            document.getElementById('editName').value = user.name;
+            document.getElementById('editEmail').value = user.email;
+            document.getElementById('editRole').value = user.role;
+            document.getElementById('editUserModal').style.display = 'flex';
+        }
+        async function saveUser() {
+            const id = document.getElementById('editUserId').value;
+            const name = document.getElementById('editName').value;
+            const email = document.getElementById('editEmail').value;
+            const role = document.getElementById('editRole').value;
+            const res = await fetch(`/api/admin/users/${id}`, {
+                method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'include',
+                body: JSON.stringify({ name, email, role })
+            });
+            if (res.ok) { loadUsers(); closeEditModal(); showToast('User updated'); }
+            else showToast('Update failed', true);
+        }
+        async function deleteUser(id) {
+            if (confirm('Delete this user?')) {
+                await fetch(`/api/admin/users/${id}`, { method: 'DELETE', credentials: 'include' });
+                loadUsers(); loadStats();
+                showToast('User deleted');
+            }
+        }
+        function closeEditModal() { document.getElementById('editUserModal').style.display = 'none'; }
+        function exportUsersCSV() {
+            let csv = "Name,Email,Role\n";
+            allUsers.forEach(u => csv += `"${u.name}","${u.email}","${u.role}"\n`);
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `users_${new Date().toISOString().slice(0, 19)}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        // ---------- PATIENTS MANAGEMENT ----------
+        async function loadPatients() {
+            try {
+                const res = await fetch('/api/patients', { credentials: 'include' });
+                const patients = await res.json();
+                const tbody = document.getElementById('patientsTableBody');
+                tbody.innerHTML = '';
+                for (let p of patients) {
+                    const row = tbody.insertRow();
+                    row.insertCell(0).innerText = p.patient_token || '-';
+                    row.insertCell(1).innerText = p.name;
+                    row.insertCell(2).innerText = p.age || '-';
+                    row.insertCell(3).innerText = p.gender || '-';
+                    row.insertCell(4).innerText = p.phone || '-';
+                    row.insertCell(5).innerText = new Date(p.created_at).toLocaleDateString();
+                }
+            } catch (e) { console.error(e); showToast('Failed to load patients', true); }
+        }
+
+        async function addPatient() {
+            const name = document.getElementById('newPatientName').value.trim();
+            if (!name) { showToast('Patient name required', true); return; }
+            const age = document.getElementById('newPatientAge').value.trim();
+            const gender = document.getElementById('newPatientGender').value;
+            const phone = document.getElementById('newPatientPhone').value.trim();
+            try {
+                const res = await fetch('/api/patients', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ name, age, gender, phone })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    showToast(`✅ Patient registered successfully. Token: ${data.patient_token}`);
+                    document.getElementById('newPatientName').value = '';
+                    document.getElementById('newPatientAge').value = '';
+                    document.getElementById('newPatientPhone').value = '';
+                    loadPatients();
+                } else {
+                    const err = await res.json();
+                    showToast(err.error || 'Registration failed', true);
+                }
+            } catch (e) { showToast('Network error', true); }
+        }
+
+        // ---------- PRESCRIPTIONS ----------
+        async function loadRecentPrescriptions() {
+            try {
+                const res = await fetch('/api/admin/prescriptions?limit=50', { credentials: 'include' });
+                const pres = await res.json();
+                const tbody = document.getElementById('prescriptionTableBody');
+                tbody.innerHTML = '';
+                for (let p of pres.slice(0, 50)) {
+                    const row = tbody.insertRow();
+                    row.insertCell(0).innerText = p.token;
+                    row.insertCell(1).innerText = p.patient_name;
+                    row.insertCell(2).innerText = p.doctor_name;
+                    row.insertCell(3).innerText = p.medicines.length;
+                    row.insertCell(4).innerText = new Date(p.created_at).toLocaleString();
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        // ---------- TRAINED LABELS (NEW) ----------
+        async function loadTrainedLabels() {
+            const container = document.getElementById('trainedLabelsContainer');
+            container.innerHTML = '<div style="text-align:center; padding:40px;">📚 Loading trained labels...</div>';
+            try {
+                const res = await fetch('/api/trained-labels', { credentials: 'include' });
+                if (!res.ok) throw new Error('Failed to load trained labels');
+                const data = await res.json();
+                renderTrainedLabels(data);
+            } catch (e) {
+                console.error(e);
+                container.innerHTML = '<div style="text-align:center; padding:40px; color:#b91c1c;">❌ Failed to load trained labels. Make sure backend endpoint /api/trained-labels is implemented.</div>';
+            }
+        }
+
+        function renderTrainedLabels(data) {
+            const container = document.getElementById('trainedLabelsContainer');
+            if (!data) {
+                container.innerHTML = '<div style="text-align:center; padding:40px;">❌ No trained labels found.</div>';
+                return;
+            }
+            let html = '';
+            // Define categories with icons
+            const categories = [
+                { key: 'medicines', title: '💊 Medicines', icon: 'fa-capsules' },
+                { key: 'dosages', title: '⚖️ Dosages', icon: 'fa-weight-hanging' },
+                { key: 'frequencies', title: '⏱️ Frequencies', icon: 'fa-clock' },
+                { key: 'units', title: '📦 Units', icon: 'fa-boxes' },
+                { key: 'durations', title: '📅 Durations', icon: 'fa-calendar-week' }
+            ];
+            for (let cat of categories) {
+                const items = data[cat.key];
+                if (items && items.length > 0) {
+                    html += `<div class="category-section">
+                        <div class="category-title">
+                            <i class="fas ${cat.icon}"></i> ${cat.title}
+                            <span class="label-count">${items.length}</span>
+                        </div>
+                        <table style="width:100%; margin-bottom: 24px;">
+                            <thead>
+                                <tr><th>#</th><th>Label</th></tr>
+                            </thead>
+                            <tbody>`;
+                    items.forEach((label, idx) => {
+                        html += `<tr><td>${idx + 1}</td><td>${escapeHtml(label)}</td></tr>`;
+                    });
+                    html += `</tbody></table></div>`;
+                } else {
+                    html += `<div class="category-section">
+                        <div class="category-title"><i class="fas ${cat.icon}"></i> ${cat.title}</div>
+                        <div style="padding: 12px; background:#f8fafc; border-radius: 24px; margin-bottom: 16px;">No ${cat.title.toLowerCase()} found.</div>
+                    </div>`;
+                }
+            }
+            container.innerHTML = html;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>]/g, function (m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        // ---------- SYSTEM LOGS (mock) ----------
+        async function loadSystemLogs() {
+            const logDiv = document.getElementById('logContainer');
+            logDiv.innerHTML = '<div style="padding:20px; text-align:center;">📋 Loading logs...</div>';
+            try {
+                const res = await fetch('/api/logs', { credentials: 'include' });
+                const logs = await res.json();
+                logDiv.innerHTML = logs.map(l => `<div style="border-bottom:1px solid #e2e8f0; padding:8px;">[${l.timestamp}] ${l.message}</div>`).join('');
+            } catch (e) {
+                logDiv.innerHTML = '<div style="padding:20px;">⚠️ No log endpoint available. (Mock logs below)</div>' +
+                    '<div style="border-bottom:1px solid #e2e8f0; padding:8px;">[2025-04-26 12:34] Admin logged in</div>' +
+                    '<div style="border-bottom:1px solid #e2e8f0; padding:8px;">[2025-04-26 10:20] User doctor@example.com created</div>';
+            }
+        }
+
+        // ---------- ACCOUNT SETTINGS (for admin) ----------
+        async function loadAccountInfo() {
+            const res = await fetch('/api/me', { credentials: 'include' });
+            const user = await res.json();
+            if (res.ok) {
+                document.getElementById('accName').value = user.name;
+                document.getElementById('accEmail').value = user.email;
+            }
+        }
+        async function updateAccount() {
+            const name = document.getElementById('accName').value;
+            const email = document.getElementById('accEmail').value;
+            const password = document.getElementById('accPassword').value;
+            const payload = { name, email };
+            if (password) payload.password = password;
+            const res = await fetch('/api/me', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(payload) });
+            if (res.ok) { showToast('Account updated'); document.getElementById('accPassword').value = ''; }
+            else showToast('Update failed', true);
+        }
+        async function deleteAccount() {
+            if (confirm('Permanently delete your admin account? This action is irreversible.')) {
+                await fetch('/api/me', { method: 'DELETE', credentials: 'include' });
+                window.location.href = '/login/login.html';
+            }
+        }
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST', credentials: 'include' });
+            window.location.href = '/login/login.html';
+        }
+
+        // ---------- EVENT LISTENERS ----------
+        document.getElementById('logoutBtnAdmin').addEventListener('click', logout);
+        document.getElementById('userAvatarBtn').addEventListener('click', () => { showView('settings'); loadAccountInfo(); });
+        document.getElementById('updateAccountBtn')?.addEventListener('click', updateAccount);
+        document.getElementById('deleteAccountBtn')?.addEventListener('click', deleteAccount);
+        document.getElementById('saveUserBtn').addEventListener('click', saveUser);
+        document.getElementById('closeEditModal').addEventListener('click', closeEditModal);
+        document.getElementById('userSearch')?.addEventListener('input', applyUserFilters);
+        document.getElementById('roleFilter')?.addEventListener('change', applyUserFilters);
+        document.getElementById('exportUsersBtn')?.addEventListener('click', exportUsersCSV);
+        document.getElementById('refreshLabelsBtn')?.addEventListener('click', loadTrainedLabels);
+        document.getElementById('addPatientBtn')?.addEventListener('click', addPatient);
+        window.onclick = e => { if (e.target === document.getElementById('editUserModal')) closeEditModal(); };
+
+        // ---------- INITIAL LOAD ----------
+        loadStats();
+        loadTopMedicines();
+        loadUsers();
+        loadRecentPrescriptions();
+        showView('dashboard');
+    </script>
+</body>
+
+</html>

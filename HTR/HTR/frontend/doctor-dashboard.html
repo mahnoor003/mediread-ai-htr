@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Doctor Dashboard | MediRead AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        /* ========== ORIGINAL STYLES (unchanged) ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #eef2f9 0%, #f8fafd 100%);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .dashboard-wrapper {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header-modern {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 36px;
+            padding: 16px 32px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02), 0 0 0 1px rgba(255, 255, 255, 0.8);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 32px;
+            background: linear-gradient(135deg, #1e2a3e, #2c7da0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #1e2a3e, #2c7da0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            background: #2c7da0;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(44, 125, 160, 0.3);
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.05);
+        }
+
+        /* NEW: Inventory toggle style */
+        .inventory-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 6px 16px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .inventory-toggle:hover {
+            background: #e2e8f0;
+        }
+
+        .inventory-toggle span {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .app-container {
+            background: white;
+            border-radius: 48px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .nav-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 36px;
+            background: #ffffff;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            background: #f8fafd;
+            padding: 6px;
+            border-radius: 60px;
+        }
+
+        .nav-tab {
+            padding: 12px 32px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #4a5b6e;
+        }
+
+        .nav-tab i {
+            font-size: 1.2rem;
+        }
+
+        .nav-tab.active {
+            background: #2c7da0;
+            color: white;
+            box-shadow: 0 8px 20px rgba(44, 125, 160, 0.25);
+        }
+
+        .status-badge {
+            background: #f8fafd;
+            padding: 10px 28px;
+            border-radius: 60px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.5;
+                transform: scale(0.8);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+
+        .tab-content {
+            display: none;
+            padding: 28px 36px;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .write-full {
+            padding: 0 !important;
+        }
+
+        .canvas-area-expanded {
+            background: white;
+            border-radius: 32px;
+            margin: 24px 28px;
+            overflow: hidden;
+            border: 1px solid #eef2f8;
+        }
+
+        .write-canvas,
+        .train-canvas {
+            width: 100%;
+            height: 480px;
+            background: white;
+            cursor: crosshair;
+            display: block;
+        }
+
+        .canvas-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 28px;
+        }
+
+        .tool-btn {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 10px 24px;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tool-btn:hover {
+            background: #eef2ff;
+            transform: translateY(-2px);
+        }
+
+        .recognition-chip {
+            background: #f1f5f9;
+            padding: 8px 24px;
+            border-radius: 60px;
+            display: inline-flex;
+            align-items: center;
+            gap: 20px;
+            font-weight: 600;
+        }
+
+        .float-add {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #2c7da0;
+            width: 60px;
+            height: 60px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 12px 24px rgba(44, 125, 160, 0.4);
+            z-index: 100;
+            transition: 0.2s;
+            font-size: 28px;
+        }
+
+        .float-add:hover {
+            transform: scale(1.08);
+            background: #1f5e7a;
+        }
+
+        .ai-assistant {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1), 0 0 0 3px white, 0 0 0 5px #2c7da0;
+            animation: bob 2s infinite ease;
+        }
+
+        @keyframes bob {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        .assistant-bubble {
+            position: absolute;
+            bottom: 90px;
+            left: -20px;
+            background: #2c7da0;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            transition: 0.2s;
+            pointer-events: none;
+        }
+
+        .ai-assistant:hover .assistant-bubble {
+            opacity: 1;
+            transform: translateY(-8px);
+        }
+
+        .card-modern {
+            background: white;
+            border-radius: 32px;
+            padding: 28px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02), 0 0 0 1px #eef2f8;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 28px;
+        }
+
+        .stat-card {
+            background: #fafcff;
+            border-radius: 28px;
+            padding: 24px;
+            text-align: center;
+            border: 1px solid #eef2f8;
+            transition: 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .stat-number {
+            font-size: 48px;
+            font-weight: 800;
+            color: #2c7da0;
+        }
+
+        .progress-bar-smooth {
+            height: 10px;
+            background: #eef2f8;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: #2c7da0;
+            width: 0%;
+            height: 100%;
+            transition: width 0.3s;
+        }
+
+        .rx-item {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 16px 24px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e2e8f0;
+            transition: 0.2s;
+        }
+
+        .rx-item:hover {
+            background: #fafcff;
+            transform: translateX(4px);
+        }
+
+        .log-terminal {
+            background: #f8fafd;
+            border-radius: 24px;
+            padding: 20px;
+            font-family: monospace;
+            font-size: 13px;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .btn-primary {
+            background: #2c7da0;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #1f5e7a;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1.5px solid #cbd5e1;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-outline:hover {
+            border-color: #2c7da0;
+            color: #2c7da0;
+        }
+
+        .doctor-name-badge {
+            background: #eef2ff;
+            border-radius: 40px;
+            padding: 12px 20px;
+            font-weight: 600;
+            color: #2c7da0;
+            display: inline-block;
+            width: 100%;
+            text-align: center;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 48px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-content input,
+        .modal-content select {
+            width: 100%;
+            margin: 12px 0;
+            padding: 14px;
+            border-radius: 60px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 24px;
+            justify-content: flex-end;
+        }
+
+        .prescription-builder {
+            background: #f8fafc;
+            border-radius: 28px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .builder-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+            margin-bottom: 16px;
+        }
+
+        .builder-group {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .builder-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+
+        .builder-group input,
+        .builder-group select {
+            width: 100%;
+            padding: 12px 18px;
+            border-radius: 40px;
+            border: 1px solid #e2e8f0;
+            font-size: 14px;
+            background: white;
+        }
+
+        .builder-group input:focus,
+        .builder-group select:focus {
+            outline: none;
+            border-color: #2c7da0;
+        }
+
+        .btn-sm {
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            background: #2c7da0;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .manual-override {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            justify-content: flex-end;
+        }
+
+        .small-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 30px;
+            background: #eef2ff;
+            border: none;
+            cursor: pointer;
+        }
+
+        .small-btn:hover {
+            background: #2c7da0;
+            color: white;
+        }
+
+        .floating-suggestions {
+            position: fixed;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+            padding: 10px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            z-index: 1000;
+            border: 1px solid #e2e8f0;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(4px);
+            max-width: 90vw;
+        }
+
+        .floating-suggestions .suggestion-chip {
+            background: #f1f5f9;
+            border: none;
+            border-radius: 40px;
+            padding: 6px 18px;
+            font-weight: 500;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.1s;
+        }
+
+        .floating-suggestions .suggestion-chip:hover {
+            background: #2c7da0;
+            color: white;
+        }
+
+        @media (max-width: 780px) {
+            .nav-tab span {
+                display: none;
+            }
+
+            .nav-tab {
+                padding: 12px 18px;
+            }
+
+            .header-modern {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .builder-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-wrapper">
+        <div class="header-modern">
+            <div class="logo-area"><i class="fas fa-stethoscope logo-icon"></i><span class="logo-text">MediScript AI —
+                    Doctor Portal</span></div>
+            <div class="header-actions">
+                <div class="user-avatar" id="userAvatarBtn"><i class="fas fa-user-md"></i></div>
+                <!-- NEW: Inventory toggle switch -->
+                <label class="inventory-toggle">
+                    <i class="fas fa-boxes"></i>
+                    <span>Inventory Alerts</span>
+                    <input type="checkbox" id="inventoryCheckToggle" style="width: 18px; height: 18px; margin: 0;">
+                </label>
+                <button id="logoutBtnDoctor" class="btn-outline" style="padding: 8px 20px;"><i
+                        class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+
+        <div class="app-container">
+            <div class="nav-header">
+                <div class="nav-tabs">
+                    <div class="nav-tab active" data-tab="write"><i class="fas fa-pen-fancy"></i><span>Write</span>
+                    </div>
+                    <div class="nav-tab" data-tab="train"><i class="fas fa-brain"></i><span>Train</span></div>
+                    <div class="nav-tab" data-tab="prescription"><i
+                            class="fas fa-prescription-bottle"></i><span>Rx</span></div>
+                    <div class="nav-tab" data-tab="history"><i class="fas fa-history"></i><span>History</span></div>
+                    <div class="nav-tab" data-tab="logs"><i class="fas fa-chart-line"></i><span>Logs</span></div>
+                </div>
+                <div class="status-badge"><span class="live-dot"></span><span id="globalStatus">Model: Idle</span></div>
+            </div>
+
+            <!-- ===================== WRITE TAB ===================== -->
+            <div id="writeTab" class="tab-content active write-full">
+                <div class="canvas-area-expanded">
+                    <canvas id="writeCanvas" class="write-canvas"></canvas>
+                </div>
+                <div class="canvas-toolbar">
+                    <button id="undoWrite" class="tool-btn"><i class="fas fa-undo-alt"></i><span>Undo</span></button>
+                    <button id="redoWrite" class="tool-btn"><i class="fas fa-redo-alt"></i><span>Redo</span></button>
+                    <button id="clearWrite" class="tool-btn"><i class="fas fa-trash-alt"></i><span>Clear</span></button>
+                    <div class="tool-divider" style="width:1px; height:32px; background:#e2e8f0;"></div>
+                    <label class="tool-btn" style="gap:8px;"><i class="fas fa-pen-nib"></i> <input type="range"
+                            id="penSizeWrite" min="1" max="12" value="3" style="width:90px;"></label>
+                    <label class="tool-btn" style="gap:8px;"><i class="fas fa-microphone"></i> <input type="checkbox"
+                            id="liveRecog" checked></label>
+                    <div class="recognition-chip">
+                        <span id="recogText">—</span>
+                        <span id="confPill">--%</span>
+                        <button id="applyBtn" class="tool-btn"
+                            style="background:#2c7da0; color:white; padding:6px 16px; margin-left:8px;"><i
+                                class="fas fa-check"></i> Apply</button>
+                    </div>
+                </div>
+
+                <!-- ========== Prescription Builder (with Unit, Dosage, Frequency, Duration) ========== -->
+                <div class="prescription-builder">
+                    <h4 style="margin-bottom: 12px;">📝 Current Entry (editable)</h4>
+                    <div class="builder-row">
+                        <div class="builder-group">
+                            <label>Unit</label>
+                            <select id="unitField">
+                                <option value="Tab">Tab</option>
+                                <option value="Cap">Cap</option>
+                                <option value="Syr">Syr</option>
+                            </select>
+                        </div>
+                        <div class="builder-group">
+                            <label>Medicine *</label>
+                            <input type="text" id="medField" placeholder="Medicine name" value="">
+                        </div>
+                        <div class="builder-group">
+                            <label>Dosage (optional)</label>
+                            <input type="text" id="dosageField" placeholder="e.g., 500mg, 10ml" value="">
+                        </div>
+                        <div class="builder-group">
+                            <label>Frequency (optional)</label>
+                            <input type="text" id="freqField" placeholder="e.g., 1+1+1, 2x daily" value="">
+                        </div>
+                        <div class="builder-group">
+                            <label>Duration *</label>
+                            <input type="text" id="durationField" placeholder="e.g., 5 days, 1 week" value="5 days">
+                        </div>
+                        <div><button id="addToRxFieldsBtn" class="btn-sm"><i class="fas fa-plus"></i> Add to Rx</button>
+                        </div>
+                    </div>
+                    <div class="manual-override">
+                        <span style="font-size:12px; color:#475569;">Force recognised text as:</span>
+                        <button id="setAsMedicine" class="small-btn"><i class="fas fa-capsules"></i> Medicine</button>
+                        <button id="setAsDosage" class="small-btn"><i class="fas fa-weight-hanging"></i> Dosage</button>
+                        <button id="setAsFrequency" class="small-btn"><i class="fas fa-clock"></i> Frequency</button>
+                    </div>
+                </div>
+                <!-- Floating add button -->
+                <div id="floatAddBtn" class="float-add" title="Add to Prescription"><i class="fas fa-capsules"></i>
+                </div>
+                <div class="ai-assistant" id="aiAssistant">
+                    <i class="fas fa-user-md"></i>
+                    <div class="assistant-bubble" id="assistantMsg">✨ Need help? Click me!</div>
+                </div>
+            </div>
+
+            <!-- ===================== TRAIN TAB (unchanged) ===================== -->
+            <div id="trainTab" class="tab-content">
+                <div class="card-modern">
+                    <h3><i class="fas fa-graduation-cap" style="color:#2c7da0;"></i> Handwriting Trainer</h3>
+                    <p>Draw a medicine on the canvas below → assign label → save → train custom AI model</p>
+                    <div class="canvas-area-expanded" style="margin: 20px 0;">
+                        <canvas id="trainCanvas" class="train-canvas" style="height: 360px;"></canvas>
+                    </div>
+                    <div class="canvas-toolbar" style="margin: 10px 0;">
+                        <button id="undoTrain" class="tool-btn"><i class="fas fa-undo-alt"></i> Undo</button>
+                        <button id="redoTrain" class="tool-btn"><i class="fas fa-redo-alt"></i> Redo</button>
+                        <button id="clearTrain" class="tool-btn"><i class="fas fa-trash-alt"></i> Clear</button>
+                        <label style="display: flex; align-items: center; gap: 8px;"><i class="fas fa-pen-nib"></i>
+                            <input type="range" id="penSizeTrain" min="1" max="12" value="3"
+                                style="width:90px;"></label>
+                        <label class="tool-btn" style="gap:8px;"><i class="fas fa-microphone"></i> <input
+                                type="checkbox" id="liveTrainRecog" checked></label>
+                        <div class="recognition-chip"><span id="trainRecogText">—</span><span
+                                id="trainConfPill">--%</span></div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="stat-card">
+                            <div class="stat-number" id="trainSamples">0</div>
+                            <div>Samples</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="trainLabels">0</div>
+                            <div>Labels</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:16px; margin:20px 0;">
+                        <input type="text" id="trainLabelInput" placeholder="e.g., Amoxicillin 500mg"
+                            style="flex:2; border-radius:60px; padding:14px;">
+                        <button id="saveTrainSample" class="btn-primary"><i class="fas fa-save"></i> Save</button>
+                    </div>
+                    <div class="progress-bar-smooth">
+                        <div id="trainProgressFill" class="progress-fill"></div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-top:20px;">
+                        <span><strong><span id="currentSampleCount">0</span> / 10 (min 3)</strong></span>
+                        <button id="trainModelBtn" class="btn-primary" style="background:#f59e0b;" disabled><i
+                                class="fas fa-brain"></i> Train Model</button>
+                        <button id="clearTrainData" class="btn-outline"><i class="fas fa-trash-alt"></i> Clear
+                            Data</button>
+                    </div>
+                </div>
+                <div class="card-modern">
+                    <h4>📋 Training Log</h4>
+                    <div id="trainMiniLog" class="log-terminal" style="max-height:180px;"></div>
+                </div>
+            </div>
+
+            <!-- ===================== PRESCRIPTION TAB ===================== -->
+            <div id="prescriptionTab" class="tab-content">
+                <div class="card-modern">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h2><i class="fas fa-file-medical"></i> Digital Prescription</h2>
+                        <span id="rxDate"
+                            style="background:#eef2ff; padding:8px 20px; border-radius:60px; font-weight:600;"></span>
+                    </div>
+
+                    <!-- Patient Search Bar -->
+                    <div style="background:#f8fafc; border-radius:48px; padding:20px; margin-bottom:24px;">
+                        <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+                            <i class="fas fa-search" style="color:#2c7da0;"></i>
+                            <input type="text" id="patientSearchInput"
+                                placeholder="Search by patient name or visit token (6 digits)"
+                                style="flex:3; padding:14px 20px; border-radius:60px; border:1px solid #e2e8f0;">
+                            <button id="searchPatientBtn" class="btn-primary" style="padding:12px 28px;">Search</button>
+                        </div>
+                        <div id="patientSearchResults" style="margin-top:16px; display:none;"></div>
+                        <div id="selectedPatientInfo"
+                            style="margin-top:16px; background:#eef2ff; border-radius:32px; padding:12px 20px; display:none;">
+                            <strong>Selected Patient:</strong> <span id="selectedPatientName"></span> (Age: <span
+                                id="selectedPatientAge"></span>, Gender: <span id="selectedPatientGender"></span>)
+                            <input type="hidden" id="selectedPatientId">
+                        </div>
+                    </div>
+
+                    <div class="grid-2" style="margin:28px 0;">
+                        <input id="patName" placeholder="Patient Name" value="">
+                        <input id="patAge" placeholder="Age" value="">
+                        <select id="patGender">
+                            <option>Male</option>
+                            <option selected>Female</option>
+                            <option>Other</option>
+                        </select>
+                        <div class="doctor-name-badge" id="doctorNameDisplay">Loading...</div>
+                    </div>
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h3 style="font-size: 22px;">💊 Medicines</h3>
+                    </div>
+                    <div id="rxList" style="max-height:360px; overflow-y:auto; margin:16px 0;"></div>
+                    <div style="display:flex; gap:20px;">
+                        <button id="savePrescriptionBtn" class="btn-primary"><i class="fas fa-save"></i> Save & Get
+                            Token</button>
+                        <button id="downloadRx" class="btn-outline"><i class="fas fa-file-pdf"></i> PDF</button>
+                        <button id="clearRx" class="btn-outline" style="border-color:#fecaca;"><i
+                                class="fas fa-trash"></i> Clear Rx</button>
+                    </div>
+                    <div id="tokenResult" style="margin-top:20px; font-weight:bold; color:#2c7da0; text-align:center;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===================== HISTORY TAB ===================== -->
+            <div id="historyTab" class="tab-content">
+                <div class="card-modern">
+                    <h3><i class="fas fa-history"></i> My Prescriptions</h3>
+                    <div id="historyList" class="log-terminal" style="max-height:400px;"></div>
+                </div>
+            </div>
+
+            <!-- ===================== LOGS TAB ===================== -->
+            <div id="logsTab" class="tab-content">
+                <div class="card-modern">
+                    <h3><i class="fas fa-terminal"></i> System Logs</h3>
+                    <div id="fullLog" class="log-terminal" style="height:380px;"></div>
+                </div>
+                <div class="card-modern">
+                    <div class="grid-2">
+                        <div><strong>API Status:</strong> <span id="apiStat">—</span></div>
+                        <div><strong>Strokes:</strong> <span id="debugStrokes">0</span></div>
+                        <div><strong>Last Text:</strong> <span id="debugLast">—</span></div>
+                        <div><strong>Samples:</strong> <span id="debugSamples">0</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Account Settings Modal -->
+    <div id="accountModal" class="modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-user-cog"></i> Account Settings</h2>
+            <input type="text" id="accName" placeholder="Full Name">
+            <input type="email" id="accEmail" placeholder="Email">
+            <input type="password" id="accPassword" placeholder="New Password">
+            <div class="modal-actions">
+                <button id="updateAccountBtn" class="btn-primary">Update</button>
+                <button id="deleteAccountBtn" class="btn-outline" style="border-color:#fecaca; color:#b91c1c;">Delete
+                    Account</button>
+                <button id="closeModalBtn" class="btn-outline">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Suggestions Panel -->
+    <div id="floatingSuggestions" class="floating-suggestions" style="display: none;"></div>
+
+    <script>
+        // ========== GLOBALS ==========
+        const API_BASE = '';
+        let currentDoctorName = "";
+        let medicines = [];
+        let modelTrained = false;
+        let currentSelectedPatientId = null;
+
+        // NEW: Inventory check toggle (default true)
+        let inventoryCheckEnabled = true;
+
+        // Write canvas state
+        let writeState = {
+            strokes: [], undone: [], currentStroke: [], isDrawing: false,
+            lastText: '', lastConf: 0, liveEnabled: true,
+            medicineName: '', medicineDosage: '', medicineFrequency: ''
+        };
+        let writeCanvas, writeCtx;
+
+        // Train canvas state
+        let trainState = {
+            strokes: [], undone: [], currentStroke: [], isDrawing: false,
+            liveEnabled: true
+        };
+        let trainCanvas, trainCtx;
+
+        // DOM elements
+        const recognizedSpan = document.getElementById('recogText');
+        const confSpan = document.getElementById('confPill');
+        const trainRecogSpan = document.getElementById('trainRecogText');
+        const trainConfSpan = document.getElementById('trainConfPill');
+        const addFloat = document.getElementById('floatAddBtn');
+        const rxContainer = document.getElementById('rxList');
+        const fullLogDiv = document.getElementById('fullLog');
+        const trainMini = document.getElementById('trainMiniLog');
+        const globalStatusSpan = document.getElementById('globalStatus');
+        const doctorNameDisplay = document.getElementById('doctorNameDisplay');
+
+        // Builder fields
+        const unitField = document.getElementById('unitField');
+        const medField = document.getElementById('medField');
+        const dosageField = document.getElementById('dosageField');
+        const freqField = document.getElementById('freqField');
+        const durationField = document.getElementById('durationField');
+        const addToRxFieldsBtn = document.getElementById('addToRxFieldsBtn');
+        const floatingDiv = document.getElementById('floatingSuggestions');
+
+        // Helper functions
+        function showToast(msg, type = 'info') {
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.style.cssText = 'position:fixed; bottom:110px; right:35px; background:white; padding:14px 28px; border-radius:80px; box-shadow:0 8px 20px rgba(0,0,0,0.1); border-left:5px solid #2c7da0; font-weight:600; z-index:200;';
+            t.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i> ${msg}`;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2500);
+            if (type === 'success') updateAssistantMessage("✓ " + msg, 2500);
+        }
+        function addLog(msg, type = 'info', isTrain = false) {
+            const entry = document.createElement('div');
+            entry.style.borderBottom = '1px solid #e2e8f0';
+            entry.style.padding = '6px 0';
+            const time = new Date().toLocaleTimeString();
+            entry.innerHTML = `[${time}] ${msg}`;
+            if (!isTrain) fullLogDiv.appendChild(entry);
+            if (isTrain && trainMini) { const me = entry.cloneNode(true); trainMini.appendChild(me); trainMini.scrollTop = trainMini.scrollHeight; }
+            if (!isTrain) fullLogDiv.scrollTop = fullLogDiv.scrollHeight;
+            while (fullLogDiv.children.length > 200) fullLogDiv.removeChild(fullLogDiv.children[0]);
+        }
+        function escapeHtml(str) { return str.replace(/[&<>]/g, function (m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; return '&gt;'; }); }
+
+        const aiAssistantDiv = document.getElementById('aiAssistant');
+        const assistantMsgSpan = document.getElementById('assistantMsg');
+        let lastMsgTimeout;
+        function updateAssistantMessage(msg, duration = 3000) {
+            if (assistantMsgSpan) {
+                assistantMsgSpan.innerText = msg;
+                if (lastMsgTimeout) clearTimeout(lastMsgTimeout);
+                lastMsgTimeout = setTimeout(() => { assistantMsgSpan.innerText = "✨ Need help? Click me!"; }, duration);
+            }
+        }
+
+        // ========== Write Canvas Functions ==========
+        function resizeWriteCanvas() {
+            if (!writeCanvas) return;
+            const container = writeCanvas.parentElement;
+            writeCanvas.width = container.clientWidth;
+            writeCanvas.height = 480;
+            drawWriteCanvas();
+        }
+        function normalizeWritePoint(e) {
+            const rect = writeCanvas.getBoundingClientRect();
+            let clientX, clientY;
+            if (e.touches) { clientX = e.touches[0].clientX; clientY = e.touches[0].clientY; }
+            else { clientX = e.clientX; clientY = e.clientY; }
+            let x = (clientX - rect.left) / rect.width;
+            let y = (clientY - rect.top) / rect.height;
+            x = Math.min(1, Math.max(0, x));
+            y = Math.min(1, Math.max(0, y));
+            return [x, y];
+        }
+        function drawWriteCanvas() {
+            if (!writeCtx) return;
+            writeCtx.clearRect(0, 0, writeCanvas.width, writeCanvas.height);
+            const penSize = document.getElementById('penSizeWrite').value;
+            writeCtx.lineWidth = penSize;
+            writeCtx.strokeStyle = '#1e293b';
+            writeCtx.lineCap = 'round';
+            writeState.strokes.forEach(stroke => {
+                if (stroke.length < 2) return;
+                writeCtx.beginPath();
+                writeCtx.moveTo(stroke[0][0] * writeCanvas.width, stroke[0][1] * writeCanvas.height);
+                for (let i = 1; i < stroke.length; i++) writeCtx.lineTo(stroke[i][0] * writeCanvas.width, stroke[i][1] * writeCanvas.height);
+                writeCtx.stroke();
+            });
+            if (writeState.currentStroke.length > 1) {
+                writeCtx.beginPath();
+                writeCtx.moveTo(writeState.currentStroke[0][0] * writeCanvas.width, writeState.currentStroke[0][1] * writeCanvas.height);
+                for (let i = 1; i < writeState.currentStroke.length; i++) writeCtx.lineTo(writeState.currentStroke[i][0] * writeCanvas.width, writeState.currentStroke[i][1] * writeCanvas.height);
+                writeCtx.stroke();
+            }
+            document.getElementById('debugStrokes').innerText = writeState.strokes.length;
+        }
+        function startWriteDraw(e) { e.preventDefault(); writeState.isDrawing = true; writeState.currentStroke = []; writeState.undone = []; const p = normalizeWritePoint(e); writeState.currentStroke.push(p); drawWriteCanvas(); }
+        function drawWriteMove(e) { if (!writeState.isDrawing) return; e.preventDefault(); const p = normalizeWritePoint(e); writeState.currentStroke.push(p); if (writeState.currentStroke.length > 2) { const last = writeState.currentStroke[writeState.currentStroke.length - 1]; const prev = writeState.currentStroke[writeState.currentStroke.length - 2]; last[0] = (last[0] + prev[0]) / 2; last[1] = (last[1] + prev[1]) / 2; } drawWriteCanvas(); }
+        function endWriteDraw() { if (writeState.isDrawing && writeState.currentStroke.length > 0) { writeState.strokes.push([...writeState.currentStroke]); writeState.currentStroke = []; drawWriteCanvas(); if (writeState.liveEnabled) triggerRecognition(); } writeState.isDrawing = false; }
+        function clearWriteCanvas() { writeState.strokes = []; writeState.undone = []; writeState.currentStroke = []; drawWriteCanvas(); recognizedSpan.innerText = '—'; confSpan.innerText = '--%'; addLog('Write canvas cleared', 'info'); updateAssistantMessage("Canvas cleared. Write something new!", 2000); }
+        function undoWrite() { if (writeState.strokes.length) { writeState.undone.push(writeState.strokes.pop()); drawWriteCanvas(); if (writeState.liveEnabled) triggerRecognition(); } updateAssistantMessage("Undo last stroke", 1500); }
+        function redoWrite() { if (writeState.undone.length) { writeState.strokes.push(writeState.undone.pop()); drawWriteCanvas(); if (writeState.liveEnabled) triggerRecognition(); } updateAssistantMessage("Redo stroke", 1500); }
+
+        // ========== SUGGESTION ENGINE (including unit, duration) ==========
+        let lastPointer = { x: 0, y: 0 };
+        document.addEventListener('mousemove', (e) => { lastPointer = { x: e.clientX, y: e.clientY }; });
+        document.addEventListener('touchmove', (e) => { if (e.touches) lastPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY }; });
+
+        async function fetchLabelsFromBackend(prefix, type = null) {
+            if (!prefix || prefix.length < 1) return [];
+            try {
+                const url = `/suggest_labels?prefix=${encodeURIComponent(prefix)}&type=${type || ''}`;
+                const res = await fetch(url);
+                if (res.ok) {
+                    const data = await res.json();
+                    return data.map(item => item.label);
+                }
+            } catch (e) { console.warn("suggest_labels error", e); }
+            return [];
+        }
+        function getRichMedicineSuggestions(prefix) {
+            if (!prefix) return [];
+            const lower = prefix.toLowerCase();
+            const medicinesList = ["Paracetamol", "Panadol", "Ibuprofen", "Brufen", "Aspirin", "Amoxicillin", "Azithromycin", "Ciprofloxacin", "Metformin", "Glucophage", "Amlodipine", "Losartan", "Omeprazole", "Cetirizine", "Salbutamol", "Diclofenac"];
+            return medicinesList.filter(m => m.toLowerCase().startsWith(lower)).slice(0, 15);
+        }
+        function getRichDosageSuggestions(input) {
+            const lower = input.toLowerCase().trim();
+            let number = null; const numMatch = lower.match(/\d+/);
+            if (numMatch) number = parseInt(numMatch[0]);
+            const suggestions = new Set();
+            const commonDoses = ["100mg", "150mg", "200mg", "250mg", "300mg", "400mg", "500mg", "600mg", "750mg", "800mg", "1000mg", "50mg", "25mg", "10mg", "5mg", "20mg", "40mg", "80mg", "120mg", "2.5mg", "7.5mg", "15mg", "30mg", "10ml", "5ml", "20ml", "15ml", "30ml", "1g", "2g", "500mcg", "100mcg", "50mcg", "2000IU", "1000IU"];
+            if (number) { suggestions.add(number + "mg"); suggestions.add(number + "ml"); if (number <= 10) suggestions.add((number * 100) + "mg"); if (number <= 5) suggestions.add((number * 50) + "mg"); }
+            commonDoses.forEach(d => suggestions.add(d));
+            if (/^\d+mg/.test(lower)) suggestions.add(lower);
+            if (/^\d+ml/.test(lower)) suggestions.add(lower);
+            return Array.from(suggestions).slice(0, 20);
+        }
+        function getRichFrequencySuggestions(prefix) {
+            const lower = prefix.toLowerCase().trim();
+            const suggestions = new Set();
+            const freqList = ["Once daily", "Twice daily", "Thrice daily", "2x daily", "3x daily", "4x daily", "1+1+1", "2+2+0", "1+1+0", "Every 4 hours", "Every 6 hours", "Every 8 hours", "Every 12 hours", "Once nightly", "Every morning", "Every evening", "Before meals", "After meals", "With meals", "Empty stomach", "As needed", "Every 2 weeks", "Weekly", "Monthly", "Single dose", "Every other day", "Three times weekly"];
+            if (/^\d+$/.test(lower)) { const num = parseInt(lower); suggestions.add(num + "x daily"); if (num === 1) suggestions.add("Once daily"); if (num === 2) suggestions.add("Twice daily"); if (num === 3) suggestions.add("Thrice daily"); }
+            if (lower === "1+") suggestions.add("1+1+1");
+            if (lower === "2+") suggestions.add("2+2+0");
+            if (/^\d+\+/.test(lower)) suggestions.add(lower);
+            freqList.forEach(f => { if (f.toLowerCase().includes(lower)) suggestions.add(f); });
+            if (/^\d+x$/.test(lower)) suggestions.add(lower + " daily");
+            return Array.from(suggestions).slice(0, 20);
+        }
+        function getRichDurationSuggestions(input) {
+            const lower = input.toLowerCase().trim();
+            const suggestions = new Set();
+            if (lower.includes('day') || /^\d+$/.test(lower)) {
+                let num = parseInt(lower);
+                if (isNaN(num)) num = 1;
+                for (let i = 1; i <= 6; i++) {
+                    suggestions.add(i + (i === 1 ? ' day' : ' days'));
+                }
+            }
+            if (lower.includes('week') || lower === 'w' || lower === 'we') {
+                for (let i = 1; i <= 4; i++) {
+                    suggestions.add(i + (i === 1 ? ' week' : ' weeks'));
+                }
+            }
+            if (lower === 'week') {
+                suggestions.add('1 week');
+                suggestions.add('2 weeks');
+                suggestions.add('3 weeks');
+                suggestions.add('4 weeks');
+            }
+            if (/^\d+$/.test(lower) && parseInt(lower) <= 6) {
+                suggestions.add(lower + ' days');
+                if (parseInt(lower) <= 4) suggestions.add(lower + ' week');
+            }
+            return Array.from(suggestions).slice(0, 10);
+        }
+        // NEW: Unit suggestions based on single letter
+        function getUnitSuggestions(input) {
+            const lower = input.toLowerCase().trim();
+            if (lower === 't' || lower === 'tab') return ['Tab'];
+            if (lower === 'c' || lower === 'cap') return ['Cap'];
+            // Also accept 'syp' and 'syrup'
+            if (lower === 's' || lower === 'syr' || lower === 'syp' || lower === 'syrup') return ['Syr'];
+            return [];
+        }
+
+        async function getMedicineSuggestions(prefix) {
+            const backend = await fetchLabelsFromBackend(prefix, 'medicine');
+            const staticList = getRichMedicineSuggestions(prefix);
+            return [...new Set([...backend, ...staticList])].slice(0, 20);
+        }
+        async function getDosageSuggestions(input) {
+            const backend = await fetchLabelsFromBackend(input, 'dosage');
+            const staticList = getRichDosageSuggestions(input);
+            return [...new Set([...backend, ...staticList])].slice(0, 20);
+        }
+        async function getFrequencySuggestions(prefix) {
+            const backend = await fetchLabelsFromBackend(prefix, 'frequency');
+            const staticList = getRichFrequencySuggestions(prefix);
+            return [...new Set([...backend, ...staticList])].slice(0, 20);
+        }
+        async function getDurationSuggestions(input) {
+            return getRichDurationSuggestions(input);
+        }
+
+        function hideFloating() { if (floatingDiv) floatingDiv.style.display = 'none'; }
+        function showFloatingAt(items, x, y, onSelect) {
+            if (!items.length) { hideFloating(); return; }
+            floatingDiv.style.display = 'flex';
+            let left = Math.min(window.innerWidth - 280, x);
+            let top = y + 20;
+            if (top + 150 > window.innerHeight) top = y - 100;
+            floatingDiv.style.left = Math.max(10, left) + 'px';
+            floatingDiv.style.top = top + 'px';
+            floatingDiv.innerHTML = items.map(item => `<button class="suggestion-chip" data-value='${escapeHtml(item)}'>${escapeHtml(item)}</button>`).join('');
+            floatingDiv.querySelectorAll('.suggestion-chip').forEach(btn => {
+                btn.addEventListener('click', (e) => { onSelect(btn.dataset.value); hideFloating(); });
+            });
+        }
+
+        async function triggerRecognition() {
+            if (writeState.strokes.length === 0) { hideFloating(); return; }
+            try {
+                const res = await fetch(`${API_BASE}/predict`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ strokes: writeState.strokes })
+                });
+                const data = await res.json();
+                const fullText = data.text || '—';
+                const conf = Math.round((data.confidence || 0) * 100);
+                writeState.lastText = fullText;
+                writeState.lastConf = conf;
+                writeState.medicineName = data.structured?.medicine || fullText.split(' ')[0];
+                writeState.medicineDosage = data.structured?.dosage || '';
+                writeState.medicineFrequency = data.structured?.frequency || '';
+                recognizedSpan.innerText = fullText;
+                confSpan.innerText = `${conf}%`;
+                document.getElementById('debugLast').innerText = fullText;
+                addLog(`Recognized: "${fullText}" (${conf}%)`, 'success');
+                updateAssistantMessage(`Recognized: ${fullText}`, 2500);
+
+                const txt = fullText.trim();
+                // Check for unit suggestions (Tab, Cap, Syr)
+                let unitSug = getUnitSuggestions(txt);
+                if (unitSug.length) {
+                    showFloatingAt(unitSug, lastPointer.x, lastPointer.y + 20, (selected) => {
+                        unitField.value = selected;
+                        showToast(`✓ Unit: ${selected}`);
+                        clearWriteCanvas();   // ✅ clear canvas after setting unit
+                    });
+                    return;
+                }
+
+                // Fallback for single letter (except t/c) → suggest Syr
+                const singleLetter = txt.length === 1 && /^[a-z]$/i.test(txt);
+                if (singleLetter && txt.toLowerCase() !== 't' && txt.toLowerCase() !== 'c') {
+                    showFloatingAt(['Syr'], lastPointer.x, lastPointer.y + 20, (selected) => {
+                        unitField.value = selected;
+                        showToast(`✓ Unit: ${selected}`);
+                        clearWriteCanvas();
+                    });
+                    return;
+                }
+
+                // Other suggestions (medicine, dosage, frequency, duration)
+                const medOk = medField.value.trim().length > 0;
+                const dosageOk = dosageField.value.trim().length > 0;
+                const freqOk = freqField.value.trim().length > 0;
+                const durOk = durationField.value.trim().length > 0;
+                let targetField = null;
+                let suggestions = [];
+
+                if (!durOk && (/(\d+)\s*(day|week)/i.test(txt))) {
+                    targetField = "duration";
+                    suggestions = await getDurationSuggestions(txt);
+                } else if (!freqOk && /(\d+\+\d+|\d+x|once|twice|thrice|daily|nightly|every\s+\d+\s*hours)/i.test(txt)) {
+                    targetField = "freq";
+                    suggestions = await getFrequencySuggestions(txt);
+                } else if (!dosageOk && (/^\d+$/.test(txt) || /\d+(mg|ml|g|mcg)/i.test(txt))) {
+                    targetField = "dosage";
+                    suggestions = await getDosageSuggestions(txt);
+                } else if (!medOk && (txt.length > 1)) {
+                    targetField = "med";
+                    suggestions = await getMedicineSuggestions(txt);
+                } else if (!medOk) {
+                    targetField = "med";
+                    suggestions = await getMedicineSuggestions(txt);
+                } else if (!dosageOk) {
+                    targetField = "dosage";
+                    suggestions = await getDosageSuggestions(txt);
+                } else if (!freqOk) {
+                    targetField = "freq";
+                    suggestions = await getFrequencySuggestions(txt);
+                } else if (!durOk) {
+                    targetField = "duration";
+                    suggestions = await getDurationSuggestions(txt);
+                }
+
+                if (targetField && suggestions.length) {
+                    showFloatingAt(suggestions, lastPointer.x, lastPointer.y + 20, (selected) => {
+                        if (targetField === "med") medField.value = selected;
+                        else if (targetField === "dosage") dosageField.value = selected;
+                        else if (targetField === "freq") freqField.value = selected;
+                        else if (targetField === "duration") durationField.value = selected;
+                        showToast(`✓ ${targetField}: ${selected}`);
+                        clearWriteCanvas();   // ✅ clear canvas after setting any suggestion
+                    });
+                } else {
+                    hideFloating();
+                }
+            } catch (e) {
+                recognizedSpan.innerText = 'Error';
+                addLog(`Recog error: ${e.message}`, 'error');
+                hideFloating();
+            }
+        }
+        // Smart parse for Apply button (unchanged)
+        function smartParseMedicalText(text) {
+            let medicine = "", dosage = "", frequency = "", duration = "";
+            let remaining = text.trim();
+            if (!remaining) return { medicine, dosage, frequency, duration };
+            const freqPatterns = [
+                { regex: /(\d+\+\d+(\+\d+)?)$/i, transform: (m) => m[1] },
+                { regex: /(\d+x\s*daily)$/i, transform: (m) => m[1].toLowerCase() },
+                { regex: /(\d+x)$/i, transform: (m) => m[1].toLowerCase() + " daily" },
+                { regex: /(once|twice|thrice)\s+daily$/i, transform: (m) => m[1] + " daily" },
+                { regex: /(once|twice|thrice)$/i, transform: (m) => m[1] + " daily" },
+                { regex: /(every\s+\d+\s*hours?)$/i, transform: (m) => m[1] },
+                { regex: /(\d+\s*(daily|nightly|morning|evening))$/i, transform: (m) => m[1] },
+                { regex: /(1-0-1|2-0-2|1-1-0)$/i, transform: (m) => m[1] }
+            ];
+            let freqMatch = null;
+            for (let pattern of freqPatterns) {
+                let match = remaining.match(pattern.regex);
+                if (match) { freqMatch = pattern.transform(match); remaining = remaining.substring(0, match.index).trim(); break; }
+            }
+            if (freqMatch) frequency = freqMatch;
+            const durMatch = remaining.match(/(\d+)\s*(day|week)/i);
+            if (durMatch) {
+                duration = durMatch[0];
+                remaining = remaining.replace(durMatch[0], '').trim();
+            }
+            if (remaining) {
+                const dosageMatch = remaining.match(/\b(\d+(?:\.\d+)?)\s*(mg|ml|g|mcg|mg\/kg)\b/i);
+                if (dosageMatch) { dosage = dosageMatch[0]; remaining = remaining.replace(dosageMatch[0], '').trim(); }
+                else {
+                    const plainNum = remaining.match(/^\d+$/);
+                    if (plainNum) { dosage = plainNum[0] + "mg"; remaining = ""; }
+                    else {
+                        const numAtEnd = remaining.match(/\b(\d+)\b$/);
+                        if (numAtEnd && !frequency) { dosage = numAtEnd[1] + "mg"; remaining = remaining.replace(numAtEnd[0], '').trim(); }
+                    }
+                }
+            }
+            if (remaining) { medicine = remaining.replace(/\s+/g, ' ').trim(); if (medicine) medicine = medicine.charAt(0).toUpperCase() + medicine.slice(1).toLowerCase(); }
+            return { medicine, dosage, frequency, duration };
+        }
+
+        // Apply button event
+        // Apply button event – ensures single "syrup" goes to Unit field
+        const applyBtn = document.getElementById('applyBtn');
+        if (applyBtn) {
+            applyBtn.addEventListener('click', () => {
+                if (!writeState.lastText || writeState.lastText === '—') {
+                    showToast('No recognised text', 'error');
+                    return;
+                }
+
+                let recognized = writeState.lastText.trim();
+                let remainingText = recognized;
+
+                // 1. Check if the entire text is a unit (e.g., "syrup", "syr", "cap", "tab")
+                const unitSug = getUnitSuggestions(recognized);
+                if (unitSug.length) {
+                    unitField.value = unitSug[0];
+                    showToast(`✓ Unit set to ${unitSug[0]}`);
+                    clearWriteCanvas();
+                    return;
+                }
+
+                // 2. Split into words and check if the FIRST word is a unit
+                const words = recognized.split(/\s+/);
+                let matchedUnit = null;
+                if (words.length > 0) {
+                    const firstWord = words[0].toLowerCase();
+                    if (firstWord === 't' || firstWord === 'tab') matchedUnit = 'Tab';
+                    else if (firstWord === 'c' || firstWord === 'cap') matchedUnit = 'Cap';
+                    else if (firstWord === 's' || firstWord === 'syr' || firstWord === 'syp' || firstWord === 'syrup') matchedUnit = 'Syr';
+                }
+
+                if (matchedUnit) {
+                    unitField.value = matchedUnit;
+                    showToast(`✓ Unit set to ${matchedUnit}`);
+                    remainingText = words.slice(1).join(' ').trim();
+
+                    // If there is remaining text (e.g., "20mg 4x daily"), parse it
+                    if (remainingText.length > 0) {
+                        const parsed = smartParseMedicalText(remainingText);
+                        if (parsed.medicine) medField.value = parsed.medicine;
+                        if (parsed.dosage) dosageField.value = parsed.dosage;
+                        if (parsed.frequency) freqField.value = parsed.frequency;
+                        if (parsed.duration) durationField.value = parsed.duration;
+                        showToast(`Applied remaining: Med:${medField.value || '-'} | Dose:${dosageField.value || '-'} | Freq:${freqField.value || '-'} | Dur:${durationField.value || '-'}`);
+                    }
+                    clearWriteCanvas();
+                    return;
+                }
+
+                // 3. Otherwise, normal medical parsing (medicine name, dosage, etc.)
+                const parsed = smartParseMedicalText(recognized);
+                if (parsed.medicine) medField.value = parsed.medicine;
+                if (parsed.dosage) dosageField.value = parsed.dosage;
+                if (parsed.frequency) freqField.value = parsed.frequency;
+                if (parsed.duration) durationField.value = parsed.duration;
+                showToast(`Applied: Med:${medField.value || '-'} | Dose:${dosageField.value || '-'} | Freq:${freqField.value || '-'} | Dur:${durationField.value || '-'}`);
+                clearWriteCanvas();
+            });
+        }
+        // Manual override buttons
+        const setAsMedicineBtn = document.getElementById('setAsMedicine');
+        const setAsDosageBtn = document.getElementById('setAsDosage');
+        const setAsFrequencyBtn = document.getElementById('setAsFrequency');
+        if (setAsMedicineBtn) setAsMedicineBtn.addEventListener('click', () => {
+            if (writeState.lastText && writeState.lastText !== '—') { medField.value = writeState.lastText; clearWriteCanvas(); showToast(`Medicine set to: ${writeState.lastText}`); }
+            else showToast('No recognised text', 'error');
+        });
+        if (setAsDosageBtn) setAsDosageBtn.addEventListener('click', () => {
+            if (writeState.lastText && writeState.lastText !== '—') { dosageField.value = writeState.lastText; clearWriteCanvas(); showToast(`Dosage set to: ${writeState.lastText}`); }
+            else showToast('No recognised text', 'error');
+        });
+        if (setAsFrequencyBtn) setAsFrequencyBtn.addEventListener('click', () => {
+            if (writeState.lastText && writeState.lastText !== '—') { freqField.value = writeState.lastText; clearWriteCanvas(); showToast(`Frequency set to: ${writeState.lastText}`); }
+            else showToast('No recognised text', 'error');
+        });
+
+        // Helper: parse duration string to days
+        function parseDurationToDays(durationStr) {
+            const lower = durationStr.toLowerCase();
+            const dayMatch = lower.match(/(\d+)\s*days?/);
+            if (dayMatch) return parseInt(dayMatch[1]);
+            const weekMatch = lower.match(/(\d+)\s*weeks?/);
+            if (weekMatch) return parseInt(weekMatch[1]) * 7;
+            const numMatch = lower.match(/\d+/);
+            if (numMatch) return parseInt(numMatch[0]);
+            return 5;
+        }
+
+        // Enhanced addRecognizedToRx with unit and inventory check including unit
+        async function addRecognizedToRx() {
+            // NEW: Skip inventory check if toggle is OFF
+            if (!inventoryCheckEnabled) {
+                let medicineName = medField.value.trim();
+                let unit = unitField.value;
+                let dosage = dosageField.value.trim();
+                let frequency = freqField.value.trim();
+                let duration = durationField.value.trim();
+                if (!duration) duration = '5 days';
+
+                if (!medicineName || !dosage || !frequency) {
+                    if (!writeState.lastText || writeState.lastText === '—') {
+                        showToast('No recognised text and fields are incomplete. Write and recognise a medicine first.', 'error');
+                        return;
+                    }
+                    const rawText = writeState.lastText;
+                    if (!medicineName) medicineName = writeState.medicineName || rawText.split(/\s+/)[0];
+                    if (!dosage) {
+                        const dosageMatch = rawText.match(/(\d+(?:\.\d+)?)\s*(mg|g|mcg|ml)/i);
+                        if (dosageMatch) dosage = dosageMatch[1] + dosageMatch[2];
+                    }
+                    if (!frequency) {
+                        let matchedPattern = null;
+                        const patterns = [/(\d+)\s*x\s*daily/i, /(\d+)x\s*daily/i, /(\d+)\s+times?\s+daily/i, /once\s+daily/i, /twice\s+daily/i, /three\s+times\s+daily/i, /(\d+(?:\+\d+)+)\s*(daily)?/i];
+                        for (let pattern of patterns) {
+                            const match = rawText.match(pattern);
+                            if (match) { matchedPattern = match; break; }
+                        }
+                        if (matchedPattern) {
+                            const matchedFull = matchedPattern[0];
+                            if (matchedFull.includes('+')) {
+                                const numbersStr = matchedPattern[1];
+                                const numbers = numbersStr.split('+').map(Number);
+                                const sum = numbers.reduce((a, b) => a + b, 0);
+                                frequency = `${sum}x daily`;
+                            } else { frequency = matchedFull; }
+                        }
+                    }
+                    if (!duration) {
+                        const durMatch = rawText.match(/(\d+)\s*(day|week)/i);
+                        if (durMatch) duration = durMatch[0];
+                    }
+                }
+
+                if (!medicineName) { showToast('Could not extract medicine name', 'error'); return; }
+                if (!dosage) { showToast('Dosage not recognised. Please include dosage (e.g., 250mg).', 'error'); return; }
+                if (!frequency) { showToast('Frequency not recognised. Please include frequency (e.g., 3x daily or 1+0+1).', 'error'); return; }
+
+                // Directly add to prescription
+                medicines.push({ id: Date.now(), name: medicineName, unit: unit, dosage: dosage, frequency: frequency, duration: duration });
+                renderPrescription();
+                addLog(`✅ Added "${medicineName} (${unit}) ${dosage} ${frequency} (${duration})" to Rx (inventory check OFF)`, 'success');
+                clearWriteCanvas();
+                medField.value = ''; dosageField.value = ''; freqField.value = ''; durationField.value = '5 days';
+                unitField.value = 'Tab';
+                showToast(`${medicineName} added (inventory check disabled)`, 'success');
+                updateAssistantMessage(`Added ${medicineName} without stock verification.`, 3000);
+                return;
+            }
+
+            // ===== ORIGINAL INVENTORY CHECK LOGIC (with unit) =====
+            let medicineName = medField.value.trim();
+            let unit = unitField.value;
+            let dosage = dosageField.value.trim();
+            let frequency = freqField.value.trim();
+            let duration = durationField.value.trim();
+            if (!duration) duration = '5 days';
+
+            if (!medicineName || !dosage || !frequency) {
+                if (!writeState.lastText || writeState.lastText === '—') {
+                    showToast('No recognised text and fields are incomplete. Write and recognise a medicine first.', 'error');
+                    return;
+                }
+                const rawText = writeState.lastText;
+                if (!medicineName) medicineName = writeState.medicineName || rawText.split(/\s+/)[0];
+                if (!dosage) {
+                    const dosageMatch = rawText.match(/(\d+(?:\.\d+)?)\s*(mg|g|mcg|ml)/i);
+                    if (dosageMatch) dosage = dosageMatch[1] + dosageMatch[2];
+                }
+                if (!frequency) {
+                    let matchedPattern = null;
+                    const patterns = [/(\d+)\s*x\s*daily/i, /(\d+)x\s*daily/i, /(\d+)\s+times?\s+daily/i, /once\s+daily/i, /twice\s+daily/i, /three\s+times\s+daily/i, /(\d+(?:\+\d+)+)\s*(daily)?/i];
+                    for (let pattern of patterns) {
+                        const match = rawText.match(pattern);
+                        if (match) { matchedPattern = match; break; }
+                    }
+                    if (matchedPattern) {
+                        const matchedFull = matchedPattern[0];
+                        if (matchedFull.includes('+')) {
+                            const numbersStr = matchedPattern[1];
+                            const numbers = numbersStr.split('+').map(Number);
+                            const sum = numbers.reduce((a, b) => a + b, 0);
+                            frequency = `${sum}x daily`;
+                        } else { frequency = matchedFull; }
+                    }
+                }
+                if (!duration) {
+                    const durMatch = rawText.match(/(\d+)\s*(day|week)/i);
+                    if (durMatch) duration = durMatch[0];
+                }
+            }
+
+            if (!medicineName) { showToast('Could not extract medicine name', 'error'); return; }
+            if (!dosage) { showToast('Dosage not recognised. Please include dosage (e.g., 250mg).', 'error'); return; }
+            if (!frequency) { showToast('Frequency not recognised. Please include frequency (e.g., 3x daily or 1+0+1).', 'error'); return; }
+
+            const durationDays = parseDurationToDays(duration);
+
+            // Check inventory via backend (now includes unit)
+            const checkRes = await fetch(`${API_BASE}/api/inventory/check`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: medicineName, unit: unit, dosage: dosage, frequency: frequency, duration_days: durationDays })
+            });
+            const checkData = await checkRes.json();
+            if (checkData.available) {
+                // Directly add to prescription
+                medicines.push({ id: Date.now(), name: medicineName, unit: unit, dosage: dosage, frequency: frequency, duration: duration });
+                renderPrescription();
+                addLog(`✅ Added "${medicineName} (${unit}) ${dosage} ${frequency} (${duration})" to Rx`, 'success');
+                clearWriteCanvas();
+                medField.value = ''; dosageField.value = ''; freqField.value = ''; durationField.value = '5 days';
+                unitField.value = 'Tab';
+                showToast(`${medicineName} added`, 'success');
+                updateAssistantMessage(`Added ${medicineName} to prescription!`, 3000);
+            } else {
+                let msg = `⚠️ Stock insufficient. Required: ${checkData.required}, Available: ${checkData.stock}.`;
+                if (checkData.suggestions && checkData.suggestions.length) {
+                    await showAlternativeSuggestions(checkData.suggestions, medicineName, dosage, frequency);
+                    updateAssistantMessage(`"${medicineName}" not available. Choose an alternative.`, 5000);
+                } else {
+                    showToast(msg, 'error');
+                    updateAssistantMessage(msg, 5000);
+                }
+            }
+        }
+
+        // Show alternatives with alert-like panel (unchanged, but now adds unit)
+        async function showAlternativeSuggestions(alternatives, originalMedicine, dosage, frequency) {
+            if (!alternatives || alternatives.length === 0) {
+                showToast('No alternatives available. Please try a different medicine.', 'error');
+                return;
+            }
+
+            const rect = addFloat.getBoundingClientRect();
+            const x = rect.left;
+            const y = rect.top - 10;
+
+            const description = `⚠️ "${originalMedicine}" is not available in sufficient stock.\nPlease select an alternative to set as Medicine:`;
+            const items = [];
+            alternatives.forEach(alt => items.push(`💊 ${alt}`));
+            items.push("✍️ Write manually");
+
+            floatingDiv.style.display = 'flex';
+            let left = Math.min(window.innerWidth - 320, x);
+            let top = y - 100;
+            if (top < 10) top = y + 60;
+            floatingDiv.style.left = Math.max(10, left) + 'px';
+            floatingDiv.style.top = top + 'px';
+
+            let html = `<div style="background:#fffbeb; border-radius:30px; padding:10px 15px; margin-bottom:12px; border-left:4px solid #f97316; font-weight:bold; white-space:normal;">${escapeHtml(description)}</div>`;
+            html += `<div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">`;
+            items.forEach(item => {
+                html += `<button class="suggestion-chip" data-value='${escapeHtml(item)}' style="background:#f1f5f9; border:none; border-radius:40px; padding:6px 18px; cursor:pointer;">${escapeHtml(item)}</button>`;
+            });
+            html += `</div>`;
+            floatingDiv.innerHTML = html;
+
+            floatingDiv.querySelectorAll('.suggestion-chip').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const selected = btn.dataset.value;
+                    if (selected === "✍️ Write manually") {
+                        hideFloating();
+                        clearWriteCanvas();
+                        showToast("Please write the medicine name on the canvas again.", "info");
+                        updateAssistantMessage("Write the alternative medicine name clearly.", 3000);
+                    } else {
+                        const altName = selected.startsWith('💊 ') ? selected.substring(2) : selected;
+                        medField.value = altName;
+                        if (dosage && !dosageField.value.trim()) dosageField.value = dosage;
+                        if (frequency && !freqField.value.trim()) freqField.value = frequency;
+                        showToast(`✅ Medicine field set to "${altName}". Click "Add to Rx" to include it.`, 'success');
+                        updateAssistantMessage(`Medicine set to ${altName}. You can now add it.`, 3000);
+                        hideFloating();
+                    }
+                });
+            });
+        }
+
+        // Train Canvas Functions (unchanged)
+        function resizeTrainCanvas() {
+            if (!trainCanvas) return;
+            const container = trainCanvas.parentElement;
+            trainCanvas.width = container.clientWidth;
+            trainCanvas.height = 360;
+            drawTrainCanvas();
+        }
+        function normalizeTrainPoint(e) {
+            const rect = trainCanvas.getBoundingClientRect();
+            let clientX, clientY;
+            if (e.touches) { clientX = e.touches[0].clientX; clientY = e.touches[0].clientY; }
+            else { clientX = e.clientX; clientY = e.clientY; }
+            let x = (clientX - rect.left) / rect.width;
+            let y = (clientY - rect.top) / rect.height;
+            x = Math.min(1, Math.max(0, x));
+            y = Math.min(1, Math.max(0, y));
+            return [x, y];
+        }
+        function drawTrainCanvas() {
+            if (!trainCtx) return;
+            trainCtx.clearRect(0, 0, trainCanvas.width, trainCanvas.height);
+            const penSize = document.getElementById('penSizeTrain').value;
+            trainCtx.lineWidth = penSize;
+            trainCtx.strokeStyle = '#1e293b';
+            trainState.strokes.forEach(stroke => {
+                if (stroke.length < 2) return;
+                trainCtx.beginPath();
+                trainCtx.moveTo(stroke[0][0] * trainCanvas.width, stroke[0][1] * trainCanvas.height);
+                for (let i = 1; i < stroke.length; i++) trainCtx.lineTo(stroke[i][0] * trainCanvas.width, stroke[i][1] * trainCanvas.height);
+                trainCtx.stroke();
+            });
+            if (trainState.currentStroke.length > 1) {
+                trainCtx.beginPath();
+                trainCtx.moveTo(trainState.currentStroke[0][0] * trainCanvas.width, trainState.currentStroke[0][1] * trainCanvas.height);
+                for (let i = 1; i < trainState.currentStroke.length; i++) trainCtx.lineTo(trainState.currentStroke[i][0] * trainCanvas.width, trainState.currentStroke[i][1] * trainCanvas.height);
+                trainCtx.stroke();
+            }
+        }
+        function startTrainDraw(e) { e.preventDefault(); trainState.isDrawing = true; trainState.currentStroke = []; trainState.undone = []; const p = normalizeTrainPoint(e); trainState.currentStroke.push(p); drawTrainCanvas(); }
+        function drawTrainMove(e) { if (!trainState.isDrawing) return; e.preventDefault(); const p = normalizeTrainPoint(e); trainState.currentStroke.push(p); drawTrainCanvas(); }
+        function endTrainDraw() { if (trainState.isDrawing && trainState.currentStroke.length > 0) { trainState.strokes.push([...trainState.currentStroke]); trainState.currentStroke = []; drawTrainCanvas(); if (trainState.liveEnabled) triggerTrainRecognition(); } trainState.isDrawing = false; }
+        function clearTrainCanvas() { trainState.strokes = []; trainState.undone = []; trainState.currentStroke = []; drawTrainCanvas(); addLog('Training canvas cleared', 'info'); trainRecogSpan.innerText = '—'; trainConfSpan.innerText = '--%'; }
+        function undoTrain() { if (trainState.strokes.length) { trainState.undone.push(trainState.strokes.pop()); drawTrainCanvas(); if (trainState.liveEnabled) triggerTrainRecognition(); } }
+        function redoTrain() { if (trainState.undone.length) { trainState.strokes.push(trainState.undone.pop()); drawTrainCanvas(); if (trainState.liveEnabled) triggerTrainRecognition(); } }
+        async function triggerTrainRecognition() {
+            if (trainState.strokes.length === 0) { trainRecogSpan.innerText = '—'; trainConfSpan.innerText = '--%'; return; }
+            try {
+                const res = await fetch(`${API_BASE}/predict`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ strokes: trainState.strokes }) });
+                const data = await res.json();
+                const fullText = data.text || '—';
+                const conf = Math.round((data.confidence || 0) * 100);
+                trainRecogSpan.innerText = fullText;
+                trainConfSpan.innerText = `${conf}%`;
+                addLog(`Training canvas recognized: "${fullText}" (${conf}%)`, 'info');
+            } catch (e) { trainRecogSpan.innerText = 'Error'; addLog(`Train recog error: ${e.message}`, 'error'); }
+        }
+
+        // Prescription Management (updated to show unit)
+        function renderPrescription() {
+            if (!rxContainer) return;
+            rxContainer.innerHTML = '';
+            if (medicines.length === 0) { rxContainer.innerHTML = '<div style="text-align:center;padding:40px;">✨ No medicines yet — draw & add ✨</div>'; return; }
+            medicines.forEach((med, idx) => {
+                const div = document.createElement('div');
+                div.className = 'rx-item';
+                const unitDisplay = med.unit ? ` (${med.unit})` : '';
+                div.innerHTML = `<div><strong>${escapeHtml(med.name)}${unitDisplay}</strong><br><small>${med.dosage} | ${med.frequency} | ${med.duration}</small></div><div><button class="btn-outline" style="padding:4px 12px;" onclick="editMed(${idx})"><i class="fas fa-edit"></i></button><button class="btn-outline" style="padding:4px 12px; border-color:#fecaca;" onclick="delMed(${idx})"><i class="fas fa-trash"></i></button></div>`;
+                rxContainer.appendChild(div);
+            });
+        }
+        window.editMed = function (idx) {
+            let m = medicines[idx];
+            let newUnit = prompt('Unit (Tab/Cap/Syr)', m.unit || 'Tab');
+            let newDosage = prompt('Dosage', m.dosage);
+            let newFreq = prompt('Frequency', m.frequency);
+            let newDur = prompt('Duration', m.duration);
+            if (newUnit && ['Tab', 'Cap', 'Syr'].includes(newUnit)) m.unit = newUnit;
+            if (newDosage) m.dosage = newDosage;
+            if (newFreq) m.frequency = newFreq;
+            if (newDur) m.duration = newDur;
+            renderPrescription();
+            addLog(`Edited ${m.name}`, 'info');
+            updateAssistantMessage(`Edited ${m.name}`, 2000);
+        };
+        window.delMed = function (idx) {
+            let removed = medicines.splice(idx, 1)[0];
+            renderPrescription();
+            addLog(`Removed ${removed.name}`, 'warning');
+            updateAssistantMessage(`Removed ${removed.name}`, 2000);
+        };
+        function clearPrescription() {
+            if (confirm('Clear all medicines?')) {
+                medicines = [];
+                renderPrescription();
+                addLog('Prescription cleared', 'warning');
+                updateAssistantMessage("Prescription cleared", 2000);
+            }
+        }
+
+        // PDF Generation (updated to include unit)
+        async function downloadPDF() {
+            if (!medicines.length) { showToast('No medicines to generate PDF', 'error'); return; }
+
+            const pdfContent = document.createElement('div');
+            pdfContent.style.width = '800px';
+            pdfContent.style.padding = '40px';
+            pdfContent.style.fontFamily = "'Inter', 'Helvetica Neue', sans-serif";
+            pdfContent.style.backgroundColor = '#ffffff';
+            pdfContent.style.color = '#1e293b';
+            pdfContent.innerHTML = `
+                <div style="text-align: center; margin-bottom: 30px;">
+                    <div style="font-size: 32px; font-weight: 800; color: #2c7da0; letter-spacing: -0.5px;">🏥 GENERAL HOSPITAL</div>
+                    <div style="font-size: 14px; color: #475569; margin-top: 6px;">Quality Healthcare · Since 1985</div>
+                    <div style="height: 2px; background: linear-gradient(90deg, #2c7da0, #a0c4d6); width: 120px; margin: 16px auto 0;"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 32px;">
+                    <div>
+                        <div style="font-size: 22px; font-weight: 700; color: #2c7da0;">MEDICAL PRESCRIPTION</div>
+                        <div style="font-size: 12px; color: #64748b;">Rx</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 14px;"><span style="font-weight:600;">Date:</span> ${new Date().toLocaleDateString()}</div>
+                        <div style="font-size: 14px;"><span style="font-weight:600;">Time:</span> ${new Date().toLocaleTimeString()}</div>
+                    </div>
+                </div>
+                <div style="background: #f8fafc; border-radius: 20px; padding: 20px; margin-bottom: 32px;">
+                    <div style="font-size: 18px; font-weight: 700; color: #2c7da0; margin-bottom: 16px;">📋 PATIENT INFORMATION</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div><span style="font-weight:600;">Name:</span> ${escapeHtml(document.getElementById('patName').value) || '—'}</div>
+                        <div><span style="font-weight:600;">Age:</span> ${escapeHtml(document.getElementById('patAge').value) || '—'}</div>
+                        <div><span style="font-weight:600;">Gender:</span> ${escapeHtml(document.getElementById('patGender').value)}</div>
+                        <div><span style="font-weight:600;">Doctor:</span> ${escapeHtml(currentDoctorName) || 'Dr. Unknown'}</div>
+                    </div>
+                </div>
+                <div style="margin-bottom: 32px;">
+                    <div style="font-size: 18px; font-weight: 700; color: #2c7da0; margin-bottom: 16px;">💊 PRESCRIBED MEDICINES</div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                        <thead>
+                            <tr style="background: #eef2ff; border-bottom: 2px solid #2c7da0;">
+                                <th style="padding: 12px; text-align: left;">#</th>
+                                <th style="padding: 12px; text-align: left;">Medicine</th>
+                                <th style="padding: 12px; text-align: left;">Unit</th>
+                                <th style="padding: 12px; text-align: left;">Dosage</th>
+                                <th style="padding: 12px; text-align: left;">Frequency</th>
+                                <th style="padding: 12px; text-align: left;">Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${medicines.map((med, i) => `
+                                <tr style="border-bottom: 1px solid #e2e8f0;">
+                                    <td style="padding: 12px;">${i + 1}</td>
+                                    <td style="padding: 12px;">${escapeHtml(med.name)}</td>
+                                    <td style="padding: 12px;">${escapeHtml(med.unit || 'Tab')}</td>
+                                    <td style="padding: 12px;">${escapeHtml(med.dosage)}</td>
+                                    <td style="padding: 12px;">${escapeHtml(med.frequency)}</td>
+                                    <td style="padding: 12px;">${escapeHtml(med.duration)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                <div style="border-top: 1px dashed #cbd5e1; padding-top: 24px; text-align: center; font-size: 12px; color: #64748b;">
+                    <div>This is a computer-generated prescription. Valid with doctor's signature.</div>
+                    <div style="margin-top: 8px;">🏥 General Hospital | 📞 021-12345678 | ✉️ prescriptions@generalhospital.com</div>
+                </div>
+            `;
+
+            document.body.appendChild(pdfContent);
+            try {
+                const canvas = await html2canvas(pdfContent, { scale: 2, backgroundColor: '#ffffff' });
+                const imgData = canvas.toDataURL('image/png');
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgWidth = 210;
+                const pageHeight = 297;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                let position = 0;
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                if (imgHeight > pageHeight) {
+                    let remainingHeight = imgHeight - pageHeight;
+                    let currentPage = 1;
+                    while (remainingHeight > 0) {
+                        position = -pageHeight * currentPage;
+                        pdf.addPage();
+                        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                        remainingHeight -= pageHeight;
+                        currentPage++;
+                    }
+                }
+                pdf.save(`Prescription_${Date.now()}.pdf`);
+                addLog('PDF generated successfully', 'success');
+                showToast('PDF ready', 'success');
+            } catch (err) {
+                console.error(err);
+                addLog(`PDF generation failed: ${err.message}`, 'error');
+                showToast('PDF generation failed', 'error');
+            } finally {
+                document.body.removeChild(pdfContent);
+            }
+        }
+
+        // History, Training, Account, etc. (unchanged)
+        async function loadPrescriptionHistory() {
+            try {
+                const res = await fetch('/api/prescriptions/doctor', { credentials: 'include' });
+                const pres = await res.json();
+                const historyDiv = document.getElementById('historyList');
+                if (!pres.length) { historyDiv.innerHTML = '<div style="text-align:center;padding:20px;">No previous prescriptions found.</div>'; return; }
+                let html = '';
+                for (let p of pres) {
+                    html += `<div style="border-bottom:1px solid #e2e8f0; padding:12px;">
+                            <strong><i class="fas fa-ticket-alt"></i> Token: ${p.token}</strong><br>
+                            Patient: ${p.patient_name} (${p.patient_age}, ${p.patient_gender})<br>
+                            Date: ${new Date(p.created_at).toLocaleString()}<br>
+                            Medicines: ${p.medicines.map(m => `${m.name}${m.unit ? ' (' + m.unit + ')' : ''} (${m.dosage})`).join(', ')}
+                         </div>`;
+                }
+                historyDiv.innerHTML = html;
+            } catch (e) { console.error(e); historyDiv.innerHTML = '<div style="padding:20px;">Failed to load history</div>'; }
+        }
+
+        async function fetchTrainStats() {
+            try {
+                const res = await fetch(`${API_BASE}/training_stats`);
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('trainSamples').innerText = data.stats.total_samples;
+                    document.getElementById('trainLabels').innerText = data.stats.unique_labels;
+                    document.getElementById('debugSamples').innerText = data.stats.total_samples;
+                    const prog = Math.min(100, (data.stats.total_samples / 10) * 100);
+                    document.getElementById('trainProgressFill').style.width = `${prog}%`;
+                    document.getElementById('currentSampleCount').innerText = data.stats.total_samples;
+                    document.getElementById('trainModelBtn').disabled = data.stats.total_samples < 3;
+                }
+            } catch (e) { console.error(e); }
+        }
+        async function saveTrainSample() {
+            const label = document.getElementById('trainLabelInput').value.trim();
+            if (!label) { showToast('Enter label', 'error'); return; }
+            if (trainState.strokes.length === 0) { showToast('Draw something on training canvas', 'error'); return; }
+            try {
+                const res = await fetch(`${API_BASE}/train`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ strokes: trainState.strokes, label: label, num_synthetic: 4 }) });
+                const data = await res.json();
+                if (data.success) {
+                    addLog(`📚 Sample saved: "${label}"`, 'success', true);
+                    clearTrainCanvas();
+                    document.getElementById('trainLabelInput').value = '';
+                    await fetchTrainStats();
+                    const health = await fetch(`${API_BASE}/health`); const hd = await health.json();
+                    if (hd.word_cnn_ready) modelTrained = true;
+                    globalStatusSpan.innerText = modelTrained ? 'Model: Active' : 'Model: Pending';
+                    updateAssistantMessage(`Sample "${label}" saved! Train the model when you have ≥3 samples.`, 3500);
+                } else throw new Error(data.error);
+            } catch (e) { addLog(`Train error: ${e.message}`, 'error', true); }
+        }
+        async function trainFullModel() {
+            addLog('🚀 Training model...', 'info', true);
+            const btn = document.getElementById('trainModelBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Training';
+            try {
+                const res = await fetch(`${API_BASE}/train_model`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ epochs: 15 }) });
+                const data = await res.json();
+                if (data.success) {
+                    addLog(`✅ Model trained! Acc: ${data.accuracy}`, 'success', true);
+                    modelTrained = true;
+                    globalStatusSpan.innerText = 'Model: Active';
+                    updateAssistantMessage(`Model trained with accuracy ${data.accuracy}! Now recognition is better.`, 4000);
+                } else throw new Error(data.error);
+            } catch (e) { addLog(`Training failed: ${e.message}`, 'error', true); }
+            finally { btn.disabled = false; btn.innerHTML = '<i class="fas fa-brain"></i> Train Model'; }
+        }
+        async function clearAllTraining() {
+            if (confirm('Delete all training data?')) {
+                await fetch(`${API_BASE}/clear_training`, { method: 'POST' });
+                modelTrained = false;
+                await fetchTrainStats();
+                globalStatusSpan.innerText = 'Model: Idle';
+                addLog('All training data cleared', 'warning', true);
+                updateAssistantMessage("Training data cleared. You can start fresh.", 3000);
+            }
+        }
+
+        async function loadAccountInfo() {
+            try {
+                const res = await fetch('/api/me', { credentials: 'include' });
+                const user = await res.json();
+                if (res.ok) {
+                    document.getElementById('accName').value = user.name;
+                    document.getElementById('accEmail').value = user.email;
+                    currentDoctorName = user.name;
+                    if (doctorNameDisplay) doctorNameDisplay.innerText = currentDoctorName || "Dr. Unknown";
+                }
+            } catch (e) { }
+        }
+        async function updateAccount() {
+            const name = document.getElementById('accName').value;
+            const email = document.getElementById('accEmail').value;
+            const password = document.getElementById('accPassword').value;
+            const payload = { name, email };
+            if (password) payload.password = password;
+            const res = await fetch('/api/me', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(payload) });
+            if (res.ok) { showToast('Account updated'); document.getElementById('accPassword').value = ''; loadAccountInfo(); }
+            else { showToast('Update failed', 'error'); }
+        }
+        async function deleteAccount() {
+            if (confirm('Permanently delete your account? All prescriptions will be lost.')) {
+                await fetch('/api/me', { method: 'DELETE', credentials: 'include' });
+                window.location.href = '/login/login.html';
+            }
+        }
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST', credentials: 'include' });
+            window.location.href = '/login/login.html';
+        }
+
+        // Patient Search & Selection
+        async function searchPatients() {
+            const query = document.getElementById('patientSearchInput').value.trim();
+            if (!query) { showToast('Enter a name or token', 'error'); return; }
+            try {
+                const res = await fetch(`/api/patients/search?q=${encodeURIComponent(query)}`, { credentials: 'include' });
+                const patients = await res.json();
+                const resultsDiv = document.getElementById('patientSearchResults');
+                const selectedInfoDiv = document.getElementById('selectedPatientInfo');
+                if (patients.length === 0) {
+                    resultsDiv.innerHTML = '<div style="padding:12px; background:#fee2e2; border-radius:32px;">No patient found. Patients can only be registered by admin.</div>';
+                    resultsDiv.style.display = 'block';
+                    selectedInfoDiv.style.display = 'none';
+                    return;
+                }
+                let html = '<div style="display:flex; flex-direction:column; gap:8px;">';
+                patients.forEach(p => {
+                    html += `<div style="display:flex; justify-content:space-between; align-items:center; background:white; border-radius:40px; padding:8px 16px;">
+                            <div><strong>${escapeHtml(p.name)}</strong> (${p.age}, ${p.gender})</div>
+                            <button class="select-patient-btn btn-outline" data-id="${p.patient_id}" data-name="${escapeHtml(p.name)}" data-age="${p.age}" data-gender="${p.gender}" style="padding:6px 18px;">Select</button>
+                        </div>`;
+                });
+                html += '</div>';
+                resultsDiv.innerHTML = html;
+                resultsDiv.style.display = 'block';
+                selectedInfoDiv.style.display = 'none';
+                document.querySelectorAll('.select-patient-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = btn.getAttribute('data-id');
+                        const name = btn.getAttribute('data-name');
+                        const age = btn.getAttribute('data-age');
+                        const gender = btn.getAttribute('data-gender');
+                        selectPatient(id, name, age, gender);
+                        resultsDiv.style.display = 'none';
+                    });
+                });
+            } catch (err) { showToast('Search failed', true); console.error(err); }
+        }
+        function selectPatient(id, name, age, gender) {
+            currentSelectedPatientId = id;
+            document.getElementById('patName').value = name;
+            document.getElementById('patAge').value = age;
+
+            // Normalize gender to match dropdown values (Male/Female/Other)
+            let normalizedGender = 'Other';
+            if (gender) {
+                const gen = gender.toString().toLowerCase();
+                if (gen === 'male') normalizedGender = 'Male';
+                else if (gen === 'female') normalizedGender = 'Female';
+                else normalizedGender = 'Other';
+            }
+            document.getElementById('patGender').value = normalizedGender;
+
+            document.getElementById('selectedPatientName').innerText = name;
+            document.getElementById('selectedPatientAge').innerText = age;
+            document.getElementById('selectedPatientGender').innerText = normalizedGender;
+            document.getElementById('selectedPatientId').value = id;
+            document.getElementById('selectedPatientInfo').style.display = 'block';
+            showToast(`Patient ${name} selected`, 'success');
+            updateAssistantMessage(`Patient ${name} selected. Now add medicines.`, 3000);
+        }
+
+        // Save Prescription (unchanged)
+        const originalSavePrescription = async function () {
+            if (!medicines.length) { showToast('No medicines added', 'error'); return; }
+            const patient_id = currentSelectedPatientId || null;
+            const payload = {
+                patient_id: patient_id,
+                patient: { name: document.getElementById('patName').value, age: document.getElementById('patAge').value, gender: document.getElementById('patGender').value },
+                doctor: currentDoctorName,
+                medicines: medicines
+            };
+            try {
+                const res = await fetch('/api/prescriptions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(payload) });
+                const data = await res.json();
+                if (res.ok) {
+                    document.getElementById('tokenResult').innerHTML = `<i class="fas fa-ticket-alt"></i> Prescription saved! Token: <strong>${data.token}</strong> (give this to the patient)`;
+                    showToast(`Token: ${data.token}`);
+                } else { showToast(data.error, 'error'); }
+                document.getElementById('tokenResult').innerHTML = `<i class="fas fa-ticket-alt"></i> Prescription saved! Token: <strong>${data.token}</strong> (give this to the patient)`;
+                showToast(`Token: ${data.token}`);
+            } catch (e) { showToast('Network error', 'error'); }
+        };
+        window.savePrescriptionWithToken = originalSavePrescription;
+
+        // Tab switching
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId + 'Tab').classList.add('active');
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`.nav-tab[data-tab="${tabId}"]`).classList.add('active');
+            if (tabId === 'write') setTimeout(resizeWriteCanvas, 50);
+            if (tabId === 'train') setTimeout(resizeTrainCanvas, 50);
+            if (tabId === 'history') loadPrescriptionHistory();
+            let msg = "";
+            if (tabId === 'write') msg = "✍️ Write a medicine name on the canvas. I'll recognize it!";
+            else if (tabId === 'train') msg = "📚 Draw a medicine, enter its name, click 'Save'. Then train me!";
+            else if (tabId === 'prescription') msg = "💊 Your prescriptions appear here. Use + button to add from canvas. You can also save/load templates.";
+            else if (tabId === 'history') msg = "📜 View your past prescriptions here.";
+            else if (tabId === 'logs') msg = "📜 System logs – check recognition and training activity.";
+            if (msg) updateAssistantMessage(msg, 4000);
+        }
+
+        // Onload
+        window.onload = async () => {
+            // Load inventory toggle preference from localStorage
+            const savedPref = localStorage.getItem('doctor_inventory_check');
+            if (savedPref !== null) {
+                inventoryCheckEnabled = savedPref === 'true';
+            }
+            const toggleCheckbox = document.getElementById('inventoryCheckToggle');
+            if (toggleCheckbox) {
+                toggleCheckbox.checked = inventoryCheckEnabled;
+                toggleCheckbox.addEventListener('change', (e) => {
+                    inventoryCheckEnabled = e.target.checked;
+                    localStorage.setItem('doctor_inventory_check', inventoryCheckEnabled);
+                    const msg = inventoryCheckEnabled ?
+                        "Inventory alerts enabled. Medicines will be checked against stock." :
+                        "Inventory alerts disabled. Medicines will be added without stock verification.";
+                    showToast(msg, 'info');
+                    updateAssistantMessage(msg, 4000);
+                    addLog(msg, 'info');
+                });
+            }
+
+            // Write canvas
+            writeCanvas = document.getElementById('writeCanvas');
+            writeCtx = writeCanvas.getContext('2d');
+            window.addEventListener('resize', () => { resizeWriteCanvas(); drawWriteCanvas(); resizeTrainCanvas(); drawTrainCanvas(); });
+            resizeWriteCanvas();
+            writeCanvas.addEventListener('mousedown', startWriteDraw);
+            window.addEventListener('mousemove', drawWriteMove);
+            window.addEventListener('mouseup', endWriteDraw);
+            writeCanvas.addEventListener('touchstart', startWriteDraw);
+            writeCanvas.addEventListener('touchmove', drawWriteMove);
+            writeCanvas.addEventListener('touchend', endWriteDraw);
+            document.getElementById('undoWrite').addEventListener('click', undoWrite);
+            document.getElementById('redoWrite').addEventListener('click', redoWrite);
+            document.getElementById('clearWrite').addEventListener('click', clearWriteCanvas);
+            document.getElementById('penSizeWrite').addEventListener('input', () => drawWriteCanvas());
+            document.getElementById('liveRecog').addEventListener('change', e => writeState.liveEnabled = e.target.checked);
+
+            // Train canvas
+            trainCanvas = document.getElementById('trainCanvas');
+            trainCtx = trainCanvas.getContext('2d');
+            resizeTrainCanvas();
+            trainCanvas.addEventListener('mousedown', startTrainDraw);
+            window.addEventListener('mousemove', drawTrainMove);
+            window.addEventListener('mouseup', endTrainDraw);
+            trainCanvas.addEventListener('touchstart', startTrainDraw);
+            trainCanvas.addEventListener('touchmove', drawTrainMove);
+            trainCanvas.addEventListener('touchend', endTrainDraw);
+            document.getElementById('undoTrain').addEventListener('click', undoTrain);
+            document.getElementById('redoTrain').addEventListener('click', redoTrain);
+            document.getElementById('clearTrain').addEventListener('click', clearTrainCanvas);
+            document.getElementById('penSizeTrain').addEventListener('input', () => drawTrainCanvas());
+            document.getElementById('liveTrainRecog').addEventListener('change', e => trainState.liveEnabled = e.target.checked);
+
+            // Buttons
+            document.getElementById('floatAddBtn').addEventListener('click', addRecognizedToRx);
+            if (addToRxFieldsBtn) addToRxFieldsBtn.addEventListener('click', addRecognizedToRx);
+            document.getElementById('savePrescriptionBtn').addEventListener('click', originalSavePrescription);
+            document.getElementById('downloadRx').addEventListener('click', downloadPDF);
+            document.getElementById('clearRx').addEventListener('click', clearPrescription);
+            document.getElementById('saveTrainSample').addEventListener('click', saveTrainSample);
+            document.getElementById('trainModelBtn').addEventListener('click', trainFullModel);
+            document.getElementById('clearTrainData').addEventListener('click', clearAllTraining);
+            document.getElementById('logoutBtnDoctor').addEventListener('click', logout);
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => switchTab(tab.getAttribute('data-tab')));
+            });
+            document.getElementById('rxDate').innerText = new Date().toLocaleDateString();
+            document.getElementById('searchPatientBtn').addEventListener('click', searchPatients);
+
+            await fetchTrainStats();
+            await loadAccountInfo();
+            // REMOVED: loadTemplates();  (function does not exist and caused error)
+            try {
+                const health = await fetch(`${API_BASE}/health`);
+                const hdata = await health.json();
+                document.getElementById('apiStat').innerText = 'Connected';
+                if (hdata.word_cnn_ready) modelTrained = true;
+                globalStatusSpan.innerText = modelTrained ? 'Model: Active' : 'Model: Idle';
+                addLog('✅ Backend ready', 'success');
+            } catch (e) {
+                document.getElementById('apiStat').innerText = 'Disconnected';
+                addLog('⚠️ Backend not running', 'error');
+            }
+            renderPrescription();
+            addLog('🎉 Doctor dashboard ready', 'success');
+            updateAssistantMessage("👋 Hi! I'm your AI assistant. Click me for tips!", 5000);
+
+            // Account modal
+            const modal = document.getElementById('accountModal');
+            document.getElementById('userAvatarBtn').addEventListener('click', () => { loadAccountInfo(); if (modal) modal.style.display = 'flex'; });
+            document.getElementById('closeModalBtn').addEventListener('click', () => { if (modal) modal.style.display = 'none'; });
+            document.getElementById('updateAccountBtn').addEventListener('click', updateAccount);
+            document.getElementById('deleteAccountBtn').addEventListener('click', deleteAccount);
+            window.onclick = e => { if (modal && e.target === modal) modal.style.display = 'none'; };
+
+            if (aiAssistantDiv) aiAssistantDiv.addEventListener('click', () => {
+                const active = document.querySelector('.tab-content.active').id;
+                if (active === 'writeTab') updateAssistantMessage("✍️ Draw a medicine, I'll recognise it automatically.", 3000);
+                else if (active === 'trainTab') updateAssistantMessage("📚 Draw a medicine, type its name, click Save. Then train the model.", 3500);
+                else if (active === 'prescriptionTab') updateAssistantMessage("💊 Add recognised medicines, fill patient details, then Save & Get Token. You can also save templates for later.", 4000);
+                else if (active === 'historyTab') updateAssistantMessage("📜 View all prescriptions you've written.", 3000);
+                else updateAssistantMessage("✨ Use the tabs to navigate. I'm here to help!", 3000);
+            });
+        };
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Dashboard - MediRead AI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+        font-family:'Roboto', sans-serif;
+        background: linear-gradient(135deg, #1a1c2c, #2b5876, #4e4376);
+        min-height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        color:#fff;
+    }
+
+    .container {
+        width: 95%;
+        max-width: 1100px;
+        background: rgba(255,255,255,0.06);
+        padding: 40px;
+        border-radius: 20px;
+        backdrop-filter: blur(15px);
+        box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+        text-align:center;
+        font-size:42px;
+        margin-bottom: 25px;
+        background:linear-gradient(90deg,#00ffe7,#0072ff);
+        -webkit-background-clip:text;
+        -webkit-text-fill-color:transparent;
+    }
+
+    .menu {
+        display:flex;
+        justify-content:center;
+        gap:25px;
+        flex-wrap:wrap;
+        margin-top:30px;
+    }
+
+    .menu a {
+        text-decoration:none;
+        background:rgba(255,255,255,0.1);
+        padding:18px 40px;
+        font-size:18px;
+        font-weight:500;
+        border-radius:12px;
+        transition:.3s;
+        color:white;
+        backdrop-filter:blur(10px);
+        box-shadow:0 6px 18px rgba(0,0,0,0.3);
+    }
+
+    .menu a:hover {
+        transform: translateY(-4px);
+        background:rgba(255,255,255,0.2);
+        box-shadow:0 10px 22px rgba(0,0,0,0.45);
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>👨‍⚕️ Doctor Dashboard</h1>
+
+    <div class="menu">
+        <a href="mediread.html">Real-time Handwriting Recognition</a>
+        <a href="#">Medical Record History</a>
+        <a href="#">Upload Prescription Image</a>
+        <a href="#">Patient Profiles</a>
+        <a href="login.html">Logout</a>
+    </div>
+</div>
+
+</body>
+</html>

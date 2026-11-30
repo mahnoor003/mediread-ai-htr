@@ -1,0 +1,204 @@
+/* =========================
+  MediRead AI Global CSS
+  Theme: Handwriting UI Replication
+========================= */
+
+/* ---------- Body & Background ---------- */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+  background: radial-gradient(ellipse at bottom, #0a0a0a 0%, #1b1b1b 100%);
+  color: #ffffff;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: url('stars.png') repeat;
+  background-size: cover;
+  z-index: -1;
+  opacity: 0.2;
+  animation: starTwinkle 30s linear infinite;
+}
+
+@keyframes starTwinkle {
+  0% { transform: translate(0,0); opacity: 0.2; }
+  50% { transform: translate(-50px,20px); opacity: 0.3; }
+  100% { transform: translate(0,0); opacity: 0.2; }
+}
+
+/* ---------- Glass Panels ---------- */
+.glass-card {
+  background: rgba(15, 15, 15, 0.6);
+  border-radius: 20px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 255, 255, 0.1);
+  padding: 20px;
+  margin: 20px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(0, 255, 255, 0.3);
+}
+
+/* ---------- Headings ---------- */
+h1, h2, h3, h4 {
+  color: #00ffff;
+  text-shadow: 0 0 8px #00ffff, 0 0 16px #00ffff;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+h1:hover, h2:hover, h3:hover {
+  color: #ff00ff;
+  text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  background: rgba(0, 255, 255, 0.2);
+  border: 1px solid #00ffff;
+  border-radius: 12px;
+  padding: 10px 25px;
+  color: #ffffff;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn:hover {
+  background: rgba(0, 255, 255, 0.4);
+  color: #00ffff;
+  box-shadow: 0 0 15px #00ffff, 0 0 25px #00ffff;
+}
+
+/* ---------- Inputs & Forms ---------- */
+input, select, textarea {
+  background: rgba(15, 15, 15, 0.6);
+  border: 1px solid #00ffff;
+  border-radius: 10px;
+  color: #ffffff;
+  padding: 10px;
+  width: 100%;
+  margin-bottom: 15px;
+  font-size: 16px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #ff00ff;
+  box-shadow: 0 0 10px #ff00ff;
+}
+
+/* ---------- Navbar ---------- */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 30px;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.navbar a {
+  color: #00ffff;
+  text-decoration: none;
+  margin: 0 15px;
+  font-weight: 500;
+  transition: color 0.3s ease;
+}
+
+.navbar a:hover {
+  color: #ff00ff;
+  text-shadow: 0 0 10px #ff00ff;
+}
+
+/* ---------- Dashboard Layout ---------- */
+.dashboard {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  padding: 40px 20px;
+}
+
+.dashboard .dashboard-card {
+  flex: 1 1 300px;
+  max-width: 350px;
+}
+
+/* ---------- Tables ---------- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+}
+
+.table th, .table td {
+  border: 1px solid rgba(0, 255, 255, 0.2);
+  padding: 12px 15px;
+  text-align: left;
+  transition: all 0.3s ease;
+}
+
+.table th {
+  background: rgba(0, 255, 255, 0.1);
+}
+
+.table tr:hover {
+  background: rgba(0, 255, 255, 0.2);
+}
+
+/* ---------- Role Cards ---------- */
+.role-card {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid #00ffff;
+  border-radius: 15px;
+  padding: 20px;
+  margin: 15px 0;
+  transition: all 0.3s ease;
+}
+
+.role-card:hover {
+  border-color: #ff00ff;
+  box-shadow: 0 0 15px #ff00ff;
+}
+
+/* ---------- Animations ---------- */
+.fade-in {
+  animation: fadeIn 1s ease forwards;
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Misc ---------- */
+.text-neon {
+  color: #00ffff;
+  text-shadow: 0 0 5px #00ffff, 0 0 10px #00ffff;
+}
+
+.text-neon:hover {
+  color: #ff00ff;
+  text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff;
+}
+
+.hidden {
+  display: none;
+}
+
+.centered {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+

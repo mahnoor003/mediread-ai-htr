@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MediRead AI — Login</title>
+  <link rel="stylesheet" href="login.css">
+</head>
+
+<body>
+  <div class="login-container">
+    <div class="login-card glass">
+      <h1 class="title">MediRead AI</h1>
+      <h2 class="subtitle">Login</h2>
+
+      <form id="loginForm">
+        <div class="input-group">
+          <label>Email</label>
+          <input type="email" id="email" required>
+        </div>
+
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" id="password" required>
+        </div>
+
+        <button type="submit" class="btn">Login</button>
+
+        <p class="route-text">
+          Don’t have an account? <a href="signup.html">Sign up</a>
+        </p>
+
+        <p class="error-msg" id="errorMsg"></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="login.js"></script>
+</body>
+</html>
