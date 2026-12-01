@@ -44,6 +44,21 @@ MediRead AI provides an intelligent digital prescription workflow:
 8. Medicine availability is checked against pharmacy inventory.
 9. Pharmacists can dispense available medicines and update inventory records.
 
+The following screenshots showcase the MediRead AI application and its available interfaces.
+<p align="center">
+<img src="./WhatsApp%20Image%202026-04-20%20at%204.51.00%20PM.jpeg" width="48%" alt="MediRead AI project screenshot 1" /> &nbsp; <img src="./WhatsApp%20Image%202026-04-20%20at%204.53.33%20PM.jpeg" width="48%" alt="MediRead AI project screenshot 2" />
+</p><p align="center">
+<img src="./WhatsApp%20Image%202026-04-20%20at%205.00.28%20PM.jpeg" width="48%" alt="MediRead AI project screenshot 3" /> &nbsp; <img src="./WhatsApp%20Image%202026-05-02%20at%207.08.13%20PM.jpeg" width="48%" alt="MediRead AI project screenshot 4" />
+</p><p align="center">
+<img src="./WhatsApp%20Image%202026-05-02%20at%207.44.39%20PM.jpeg" width="48%" alt="MediRead AI project screenshot 5" /> &nbsp; <img src="./WhatsApp%20Image%202026-05-05%20at%204.17.45%20AM%20%281%29.jpeg" width="48%" alt="MediRead AI project screenshot 6" />
+</p><p align="center">
+<img src="./WhatsApp%20Image%202026-05-05%20at%204.17.45%20AM%20%282%29.jpeg" width="48%" alt="MediRead AI project screenshot 7" /> &nbsp; <img src="./WhatsApp%20Image%202026-05-05%20at%204.17.45%20AM.jpeg" width="48%" alt="MediRead AI project screenshot 8" />
+</p><p align="center">
+<img src="./WhatsApp%20Image%202026-05-05%20at%204.17.46%20AM.jpeg" width="48%" alt="MediRead AI project screenshot 9" /> &nbsp; <img src="./WhatsApp%20Image%202026-05-05%20at%204.17.47%20AM%20%281%29.jpeg" width="48%" alt="MediRead AI project screenshot 10" />
+</p><p align="center">
+<img src="./WhatsApp%20Image%202026-05-05%20at%204.17.57%20AM%20%282%29.jpeg" width="48%" alt="MediRead AI project screenshot 11" /> &nbsp; <img src="./WhatsApp%20Image%202026-05-05%20at%204.17.59%20AM%20%281%29.jpeg" width="48%" alt="MediRead AI project screenshot 12" />
+</p>
+
 ## 5. Key Features
 
 ### 5.1 AI Handwriting Recognition
